@@ -1,0 +1,2760 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#2C050B">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description" content="Portal Resmi Asesmen Akhir Semester (ASAS) Ganjil 2026/2027 SMAN 1 Salam Babaris untuk Peserta Ujian dan Administrator">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" href="./icons/icon-192.png" type="image/png">
+
+    <title>Portal Resmi Asesmen Akhir Semester 2026/2027 - SMAN 1 Salam Babaris</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome untuk ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            kalsel: {
+                                gold: '#D4AF37',
+                                darkGold: '#AA771C',
+                                maroon: '#4A0E17',
+                                darkMaroon: '#2C050B',
+                                emerald: '#0B4619',
+                                cream: '#FDFBF7'
+                            }
+                        },
+                        fontFamily: {
+                            sans: ['Inter', 'sans-serif'],
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF7;
+        }
+        /* Motif latar belakang etnik Kalimantan Selatan / Sasirangan subtle */
+        .sasirangan-bg {
+            background-color: #2C050B;
+            background-image: radial-gradient(#D4AF37 0.75px, transparent 0.75px), radial-gradient(#D4AF37 0.75px, #2C050B 0.75px);
+            background-size: 30px 30px;
+            background-position: 0 0, 15px 15px;
+        }
+        .card-shadow {
+            box-shadow: 0 10px 25px -5px rgba(74, 14, 23, 0.1), 0 8px 10px -6px rgba(74, 14, 23, 0.1);
+        }
+        /* Hilangkan default arrow pada list-none detail summary webkit */
+        details > summary::-webkit-details-marker {
+            display: none;
+        }
+        /* Sembunyikan scrollbar horizontal pada menu tab mobile */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Optimasi tampilan potret smartphone & area sentuh */
+        html, body {
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        button, a, select, input, summary {
+            touch-action: manipulation;
+        }
+        .safe-bottom {
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+    </style>
+</head>
+<body class="bg-kalsel-cream min-h-screen text-gray-800 flex flex-col justify-between antialiased">
+
+    <!-- MODAL NOTIFIKASI / PESAN -->
+    <div id="customModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl p-5 sm:p-6 max-w-sm w-full card-shadow border-t-4 border-kalsel-gold text-center">
+            <div id="modalIcon" class="text-4xl text-kalsel-maroon mb-3">
+                <i class="fa-solid fa-circle-exclamation"></i>
+            </div>
+            <h3 id="modalTitle" class="text-lg font-bold text-kalsel-maroon mb-2">Pemberitahuan</h3>
+            <p id="modalMessage" class="text-gray-600 text-sm mb-6 leading-relaxed">Pesan disini...</p>
+            <button onclick="closeModal()" class="w-full min-h-[44px] py-2.5 bg-kalsel-maroon text-kalsel-gold font-semibold rounded-xl hover:bg-kalsel-darkMaroon active:scale-[0.98] transition-all shadow-md">
+                Mengerti
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL TAMBAH / EDIT LINK SOAL (KHUSUS ADMIN) -->
+    <div id="addLinkModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden backdrop-blur-sm p-3 sm:p-4">
+        <div class="bg-white rounded-2xl p-5 sm:p-6 max-w-md w-full card-shadow border-t-4 border-kalsel-emerald relative max-h-[88vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4 border-b border-gray-100 pb-3">
+                <h3 class="text-base sm:text-lg font-bold text-kalsel-emerald"><i class="fa-solid fa-plus-circle mr-2"></i> Kelola Link Soal</h3>
+                <button type="button" onclick="closeAddLinkModal()" class="w-10 h-10 flex items-center justify-center rounded-xl text-gray-400 hover:text-red-500 hover:bg-gray-100 transition-colors" aria-label="Tutup modal"><i class="fa-solid fa-times text-xl"></i></button>
+            </div>
+            <form id="addLinkForm" onsubmit="submitNewLink(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">Target Kelas <span class="text-red-500">*</span></label>
+                    <select id="newLinkClass" class="w-full min-h-[44px] px-3 py-2.5 rounded-xl border border-gray-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-kalsel-emerald bg-gray-50/50" required>
+                        <option value="simulasi">Sesi Simulasi (Seluruh Kelas)</option>
+                        <option value="x">Kelas X (Fase E)</option>
+                        <option value="xi_ab">Kelas XI A &amp; XI B (Ruang 5–6)</option>
+                        <option value="xi_c">Kelas XI C (Ruang 7)</option>
+                        <option value="xii_ab">Kelas XII A &amp; XII B (Ruang 8–9)</option>
+                        <option value="xii_c">Kelas XII C (Ruang 10)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">Hari Ujian <span class="text-red-500">*</span></label>
+                    <select id="newLinkHari" class="w-full min-h-[44px] px-3 py-2.5 rounded-xl border border-gray-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-kalsel-emerald bg-gray-50/50" required>
+                        <option value="0">Sesi Simulasi Ujian</option>
+                        <option value="1">Hari 1 - Selasa, 01 Desember 2026</option>
+                        <option value="2">Hari 2 - Rabu, 02 Desember 2026</option>
+                        <option value="3">Hari 3 - Kamis, 03 Desember 2026</option>
+                        <option value="4">Hari 4 - Jum'at, 04 Desember 2026</option>
+                        <option value="5">Hari 5 - Senin, 07 Desember 2026</option>
+                        <option value="6">Hari 6 - Selasa, 08 Desember 2026</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">Waktu Pelaksanaan <span class="text-red-500">*</span></label>
+                    <input type="text" id="newLinkWaktu" class="w-full min-h-[44px] px-3 py-2.5 rounded-xl border border-gray-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-kalsel-emerald bg-gray-50/50" placeholder="Contoh: 08.00 - 09.10" required>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">Mata Pelajaran <span class="text-red-500">*</span></label>
+                    <input type="text" id="newLinkSubject" class="w-full min-h-[44px] px-3 py-2.5 rounded-xl border border-gray-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-kalsel-emerald bg-gray-50/50" placeholder="Contoh: Bahasa Indonesia" required>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">Tautan (Link) Google Form <span class="text-red-500">*</span></label>
+                    <input type="url" id="newLinkUrl" class="w-full min-h-[44px] px-3 py-2.5 rounded-xl border border-gray-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-kalsel-emerald bg-gray-50/50" placeholder="https://forms.gle/..." required>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">Status Akses Soal <span class="text-red-500">*</span></label>
+                    <select id="newLinkStatus" class="w-full min-h-[44px] px-3 py-2.5 rounded-xl border border-gray-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-kalsel-emerald bg-gray-50/50" required>
+                        <option value="false">Nonaktif (Belum Bisa Diakses)</option>
+                        <option value="true">Aktif (Dapat Diakses Siswa)</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full min-h-[46px] py-3 bg-kalsel-emerald text-white font-bold rounded-xl hover:bg-green-700 active:scale-[0.98] transition-all shadow-md mt-2 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-save"></i> Simpan Data
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- HALAMAN LOGIN (SISTEM MASUK PORTAL RESMI) -->
+    <div id="loginSection" class="min-h-screen flex items-center justify-center px-3 py-5 sm:p-4 sasirangan-bg">
+        <div class="bg-white/95 backdrop-blur-md rounded-3xl p-5 sm:p-8 max-w-md w-full card-shadow border-2 border-kalsel-gold/50 relative overflow-hidden">
+            <!-- Dekorasi Atas -->
+            <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-kalsel-maroon via-kalsel-gold to-kalsel-emerald"></div>
+            
+            <div class="text-center mb-5">
+                <!-- Lencana Status Portal Resmi -->
+                <div class="mb-3 flex justify-center">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-kalsel-emerald/10 border border-kalsel-emerald/30 text-[10px] font-extrabold text-kalsel-emerald uppercase tracking-wider">
+                        <span class="w-2 h-2 rounded-full bg-kalsel-emerald animate-pulse"></span> Portal Resmi Asesmen Akhir Semester
+                    </span>
+                </div>
+                <!-- Logo Sekolah (SALBA_2.jpg dengan fallback SVG Emblem SMAN 1 Salam Babaris) -->
+                <div class="inline-flex items-center justify-center p-1.5 bg-kalsel-cream rounded-full border-2 border-kalsel-gold shadow-inner mb-2.5 w-20 h-20 sm:w-24 sm:h-24 overflow-hidden">
+                    <img id="schoolLogo" src="SALBA_2.jpg" alt="Logo SMAN 1 Salam Babaris" class="w-full h-full object-cover rounded-full shadow" onerror="this.style.display='none'; document.getElementById('schoolLogoSvgLogin').classList.remove('hidden');">
+                    <svg id="schoolLogoSvgLogin" viewBox="0 0 200 200" class="hidden w-full h-full rounded-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo SMA Negeri 1 Salam Babaris">
+                        <rect width="200" height="200" rx="100" fill="#0B4619"/>
+                        <path d="M100 8 L138 22 L174 48 L190 88 L186 132 L162 168 L124 188 L76 188 L38 168 L14 132 L10 88 L26 48 L62 22 Z" fill="#138836" stroke="#FFFFFF" stroke-width="3"/>
+                        <path d="M100 15 L134 28 L167 52 L182 89 L178 129 L156 162 L121 180 L79 180 L44 162 L22 129 L18 89 L33 52 L66 28 Z" fill="#FDE047"/>
+                        <circle cx="100" cy="100" r="72" fill="#15803D"/>
+                        <circle cx="100" cy="100" r="53" fill="#FEF9C3" stroke="#14532D" stroke-width="2"/>
+                        <defs>
+                            <path id="topArcLogin" d="M 38,100 A 62,62 0 1,1 162,100" />
+                            <path id="botArcLogin" d="M 36,104 A 64,64 0 0,0 164,104" />
+                        </defs>
+                        <text fill="#14532D" font-size="11.5" font-weight="800" letter-spacing="0.6">
+                            <textPath href="#topArcLogin" startOffset="50%" text-anchor="middle">SMA NEGERI 1 SALAM BABARIS</textPath>
+                        </text>
+                        <text fill="#14532D" font-size="11.5" font-weight="800" letter-spacing="0.8">
+                            <textPath href="#botArcLogin" startOffset="50%" text-anchor="middle">KABUPATEN TAPIN</textPath>
+                        </text>
+                        <polygon points="36,96 38,101 43,101 39,104 40,109 36,106 32,109 33,104 29,101 34,101" fill="#FDE047"/>
+                        <polygon points="164,96 166,101 171,101 167,104 168,109 164,106 160,109 161,104 157,101 162,101" fill="#FDE047"/>
+                        <polygon points="100,54 102.5,61 110,61 104,65.5 106,72.5 100,68 94,72.5 96,65.5 90,61 97.5,61" fill="#15803D"/>
+                        <path d="M88 122 L64 70 L74 124 Z M84 124 L60 85 L72 126 Z M80 126 L58 100 L70 128 Z" fill="#F59E0B" stroke="#92400E" stroke-width="1"/>
+                        <path d="M112 122 L136 70 L126 124 Z M116 124 L140 85 L128 126 Z M120 126 L142 100 L130 128 Z" fill="#F59E0B" stroke="#92400E" stroke-width="1"/>
+                        <path d="M90 92 Q100 76 110 92 L106 102 L94 102 Z" fill="#FFFFFF" stroke="#374151" stroke-width="1.2"/>
+                        <circle cx="100" cy="100" r="6.5" fill="#DC2626"/>
+                        <path d="M93 107 L107 107 L105 123 L100 128 L95 123 Z" fill="#15803D" stroke="#064E3B" stroke-width="1"/>
+                        <path d="M74 122 L100 126 L126 122 L130 135 L100 139 L70 135 Z" fill="#FFFFFF" stroke="#374151" stroke-width="1.3"/>
+                        <line x1="100" y1="126" x2="100" y2="139" stroke="#374151" stroke-width="1.3"/>
+                        <path d="M68 138 Q100 143 132 138 L129 146 Q100 151 71 146 Z" fill="#FFFFFF" stroke="#14532D" stroke-width="1.2"/>
+                        <text x="100" y="145" font-size="6.8" font-weight="700" font-style="italic" fill="#14532D" text-anchor="middle">Satya Banua</text>
+                        <text x="100" y="153" font-size="6.5" font-weight="800" fill="#14532D" text-anchor="middle">2012</text>
+                    </svg>
+                </div>
+                <h1 class="text-lg sm:text-xl font-extrabold text-kalsel-maroon tracking-wide">SMAN 1 SALAM BABARIS</h1>
+                <p class="text-[11px] sm:text-xs font-bold text-kalsel-darkGold uppercase tracking-wider mt-1">Asesmen Akhir Semester (ASAS) Ganjil • TP 2026/2027</p>
+                <div class="my-2.5 py-1.5 px-3 bg-kalsel-cream/80 rounded-lg inline-block border border-kalsel-gold/30">
+                    <p class="text-[11px] sm:text-xs text-gray-700 font-semibold">Penyelenggara: <span class="text-kalsel-maroon">Panitia ASAS 2026-2027</span></p>
+                </div>
+            </div>
+
+            <div class="bg-kalsel-gold/10 p-3 rounded-xl border border-kalsel-gold/20 mb-4 text-center">
+                <p class="text-xs font-semibold text-kalsel-maroon"><i class="fa-solid fa-hands-praying mr-1 text-kalsel-darkGold"></i> Selamat Datang di Portal Resmi ASAS!</p>
+                <p id="welcomeDesc" class="text-[11px] text-gray-600 mt-0.5 leading-snug">Silakan pilih kelas Anda untuk masuk ke portal ujian.</p>
+            </div>
+
+            <!-- Role Toggle (Ramah Sentuhan Potret) -->
+            <div class="grid grid-cols-2 gap-1.5 mb-5 bg-gray-100 p-1.5 rounded-xl border border-gray-200">
+                <button type="button" id="roleBtnSiswa" onclick="toggleRole('siswa')" class="min-h-[44px] py-2.5 px-2 text-xs font-bold bg-white text-kalsel-maroon rounded-lg shadow-sm transition-all flex items-center justify-center gap-1.5"><i class="fa-solid fa-user-graduate"></i> <span>Peserta Ujian</span></button>
+                <button type="button" id="roleBtnAdmin" onclick="toggleRole('admin')" class="min-h-[44px] py-2.5 px-2 text-xs font-bold text-gray-500 hover:text-gray-800 rounded-lg transition-all flex items-center justify-center gap-1.5"><i class="fa-solid fa-user-tie"></i> <span>Administrator</span></button>
+            </div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+                <!-- Form Siswa -->
+                <div id="formSiswa" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-2"><i class="fa-solid fa-graduation-cap text-kalsel-maroon mr-1"></i> Pilih Kelas</label>
+                        <input type="hidden" id="studentClassInput" value="Kelas X (Fase E)">
+                        <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Pilihan Kelas Peserta Ujian">
+                            <button type="button" onclick="selectLoginClass('Kelas X (Fase E)', this)" data-class="Kelas X (Fase E)" aria-checked="true" role="radio" class="login-class-btn min-h-[74px] p-2.5 rounded-xl border-2 border-kalsel-maroon bg-kalsel-maroon text-kalsel-gold shadow-md active:scale-[0.97] transition-all flex flex-col items-center justify-center text-center gap-0.5">
+                                <span class="text-sm font-extrabold leading-tight">Kelas X</span>
+                                <span class="login-class-sub text-[10px] font-semibold text-kalsel-gold/90">Fase E</span>
+                            </button>
+                            <button type="button" onclick="selectLoginClass('Kelas XI (Fase F)', this)" data-class="Kelas XI (Fase F)" aria-checked="false" role="radio" class="login-class-btn min-h-[74px] p-2.5 rounded-xl border-2 border-gray-200 bg-gray-50/80 text-gray-700 hover:border-kalsel-gold hover:bg-kalsel-cream active:scale-[0.97] transition-all flex flex-col items-center justify-center text-center gap-0.5">
+                                <span class="text-sm font-extrabold leading-tight">Kelas XI</span>
+                                <span class="login-class-sub text-[10px] font-semibold text-gray-500">Fase F</span>
+                            </button>
+                            <button type="button" onclick="selectLoginClass('Kelas XII (Fase F)', this)" data-class="Kelas XII (Fase F)" aria-checked="false" role="radio" class="login-class-btn min-h-[74px] p-2.5 rounded-xl border-2 border-gray-200 bg-gray-50/80 text-gray-700 hover:border-kalsel-gold hover:bg-kalsel-cream active:scale-[0.97] transition-all flex flex-col items-center justify-center text-center gap-0.5">
+                                <span class="text-sm font-extrabold leading-tight">Kelas XII</span>
+                                <span class="login-class-sub text-[10px] font-semibold text-gray-500">Fase F</span>
+                            </button>
+                        </div>
+                        <p class="text-[11px] text-gray-500 mt-2 leading-snug"><i class="fa-solid fa-circle-info text-kalsel-darkGold mr-1"></i> Ketuk jenjang kelas Anda, lalu tekan tombol masuk ke portal.</p>
+                    </div>
+                </div>
+
+                <!-- Form Admin -->
+                <div id="formAdmin" class="space-y-4 hidden">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1.5"><i class="fa-solid fa-user-shield text-kalsel-maroon mr-1"></i> Username Admin <span class="text-red-500">*</span></label>
+                        <input type="text" id="adminUsernameInput" autocomplete="off" autocapitalize="none" placeholder="Masukkan username panitia" class="w-full min-h-[46px] px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-kalsel-maroon focus:border-transparent text-base sm:text-sm bg-gray-50/50">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1.5"><i class="fa-solid fa-key text-kalsel-maroon mr-1"></i> Password <span class="text-red-500">*</span></label>
+                        <div class="relative">
+                            <input type="password" id="adminPasswordInput" autocomplete="off" placeholder="Masukkan password panitia" class="w-full min-h-[46px] pl-4 pr-12 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-kalsel-maroon focus:border-transparent text-base sm:text-sm bg-gray-50/50">
+                            <button type="button" onclick="toggleAdminPasswordVisibility()" id="togglePassBtn" class="absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-gray-500 hover:text-kalsel-maroon rounded-lg" aria-label="Tampilkan atau sembunyikan password">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-gray-500 text-center italic mt-1"><i class="fa-solid fa-lock mr-1 text-kalsel-maroon"></i> Akses khusus Panitia Ujian / Administrator yang berwenang.</p>
+                </div>
+                
+                <button type="submit" class="w-full min-h-[48px] py-3.5 bg-gradient-to-r from-kalsel-maroon to-kalsel-darkMaroon text-kalsel-gold font-bold rounded-xl hover:opacity-95 active:scale-[0.98] transition-all shadow-lg text-sm flex items-center justify-center gap-2 mt-2">
+                    <span>Masuk ke Portal Resmi</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+            <div class="mt-5 text-center border-t border-gray-100 pt-3.5">
+                <p class="text-[11px] text-gray-400">© 2026/2027 SMAN 1 Salam Babaris • Portal Resmi ASAS</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- HALAMAN UTAMA PORTAL (TERSEMBUNYI SEBELUM LOGIN) -->
+    <div id="portalSection" class="hidden flex-col min-h-screen">
+        <!-- HEADER NAVBAR (Mobile Portrait Optimized) -->
+        <header class="bg-kalsel-darkMaroon text-white border-b-4 border-kalsel-gold sticky top-0 z-40 shadow-md">
+            <div class="max-w-7xl mx-auto px-3 py-2.5 flex flex-col sm:flex-row justify-between items-center gap-2">
+                <div class="flex items-center space-x-2.5 w-full sm:w-auto justify-between sm:justify-start">
+                    <div class="flex items-center space-x-2 min-w-0">
+                        <div class="w-9 h-9 rounded-full border border-kalsel-gold bg-white p-0.5 shadow flex items-center justify-center overflow-hidden shrink-0">
+                            <img src="SALBA_2.jpg" alt="Logo SMAN 1 Salam Babaris" class="w-full h-full rounded-full object-cover" onerror="this.style.display='none'; document.getElementById('schoolLogoSvgHeader').classList.remove('hidden');">
+                            <svg id="schoolLogoSvgHeader" viewBox="0 0 200 200" class="hidden w-full h-full rounded-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo SMA Negeri 1 Salam Babaris">
+                                <rect width="200" height="200" rx="100" fill="#0B4619"/>
+                                <path d="M100 10 L138 24 L174 50 L188 88 L184 130 L160 166 L122 186 L78 186 L40 166 L16 130 L12 88 L26 50 L62 24 Z" fill="#138836" stroke="#FFFFFF" stroke-width="4"/>
+                                <circle cx="100" cy="100" r="76" fill="#FDE047"/>
+                                <circle cx="100" cy="100" r="64" fill="#15803D"/>
+                                <circle cx="100" cy="100" r="46" fill="#FEF9C3"/>
+                                <polygon points="100,60 103,68 111,68 104.5,73 107,81 100,76 93,81 95.5,73 89,68 97,68" fill="#15803D"/>
+                                <path d="M88 122 L62 72 L74 125 Z M112 122 L138 72 L126 125 Z" fill="#F59E0B"/>
+                                <circle cx="100" cy="100" r="7" fill="#DC2626"/>
+                                <path d="M93 107 L107 107 L105 123 L100 128 L95 123 Z" fill="#15803D"/>
+                                <path d="M72 122 L100 126 L128 122 L132 136 L100 140 L68 136 Z" fill="#FFFFFF" stroke="#374151" stroke-width="2"/>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <h2 class="font-bold text-xs sm:text-sm tracking-wide text-kalsel-gold truncate">SMAN 1 SALAM BABARIS</h2>
+                            <p class="text-[10px] text-gray-300 truncate">Portal Resmi ASAS Ganjil TP 2026/2027</p>
+                        </div>
+                    </div>
+                    <button onclick="handleLogout()" class="sm:hidden min-h-[36px] bg-red-600/90 active:bg-red-700 text-white text-[11px] px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5 shadow shrink-0">
+                        <i class="fa-solid fa-right-from-bracket"></i> Keluar
+                    </button>
+                </div>
+                <div class="hidden sm:flex items-center gap-3">
+                    <span id="officialClockDesktop" class="text-[11px] font-semibold text-kalsel-gold/90 bg-white/5 px-2.5 py-1.5 rounded-xl border border-kalsel-gold/20"></span>
+                    <div class="bg-kalsel-maroon/80 px-3 py-1.5 rounded-xl border border-kalsel-gold/40 text-xs">
+                        <i class="fa-solid fa-circle-user text-kalsel-gold mr-1"></i>
+                        <span id="displayStudentName" class="font-semibold text-white">Siswa</span> (<span id="displayStudentClass">Kelas X</span>)
+                    </div>
+                    <button onclick="handleLogout()" class="bg-red-600/80 hover:bg-red-700 text-white text-xs px-3 py-1.5 rounded-xl transition-all font-medium flex items-center gap-1">
+                        <i class="fa-solid fa-right-from-bracket"></i> Keluar
+                    </button>
+                </div>
+            </div>
+            <!-- Info Siswa Mobile Bar (Potret) -->
+            <div class="sm:hidden bg-kalsel-maroon px-3 py-1.5 border-t border-kalsel-gold/20 flex justify-between items-center gap-2 text-[11px]">
+                <span class="truncate"><i class="fa-solid fa-circle-user text-kalsel-gold mr-1"></i> <strong id="displayStudentNameMobile">Siswa</strong></span>
+                <span class="bg-kalsel-gold/20 px-2 py-0.5 rounded text-kalsel-gold font-bold shrink-0" id="displayStudentClassMobile">Kelas X</span>
+            </div>
+        </header>
+
+        <!-- KONTEN UTAMA PORTAL -->
+        <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6">
+            <!-- Sambutan / Banner (SISWA) -->
+            <div id="welcomeBannerSiswa" class="bg-gradient-to-r from-kalsel-maroon to-kalsel-darkMaroon text-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 mb-5 card-shadow border border-kalsel-gold/40 relative overflow-hidden">
+                <div class="absolute -right-10 -bottom-10 opacity-10 text-8xl font-bold text-kalsel-gold">
+                    <i class="fa-solid fa-book-open"></i>
+                </div>
+                <div class="relative z-10 max-w-2xl">
+                    <span class="inline-block px-2.5 py-0.5 bg-kalsel-gold/20 text-kalsel-gold text-[10px] sm:text-[11px] font-bold rounded-full mb-2 border border-kalsel-gold/30">
+                        <i class="fa-solid fa-circle-check mr-1"></i> Portal Resmi Asesmen Akhir Semester 2026/2027
+                    </span>
+                    <h2 class="text-lg sm:text-3xl font-extrabold mb-1.5 text-kalsel-gold">Selamat Datang, Peserta Ujian!</h2>
+                    <p class="text-xs sm:text-sm text-gray-200 leading-relaxed mb-3">
+                        Ujian dengan jujur, dan sungguh-sungguh karena suatu hal yang jujur akan mendapatkan sebuah keberkahan.
+                    </p>
+                    <div class="flex flex-wrap gap-2 text-[11px] font-medium">
+                        <span class="bg-white/10 px-2.5 py-1 rounded-lg border border-white/10"><i class="fa-solid fa-school text-kalsel-gold mr-1"></i> SMAN 1 Salam Babaris</span>
+                        <span class="bg-white/10 px-2.5 py-1 rounded-lg border border-white/10"><i class="fa-solid fa-calendar-check text-kalsel-gold mr-1"></i> 01 – 08 Des 2026</span>
+                        <span id="officialClockMobileSiswa" class="sm:hidden bg-kalsel-gold/15 text-kalsel-gold px-2.5 py-1 rounded-lg border border-kalsel-gold/25"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sambutan / Banner (ADMIN) -->
+            <div id="welcomeBannerAdmin" class="hidden bg-gradient-to-r from-gray-800 to-gray-900 text-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 mb-5 card-shadow border border-kalsel-gold/40 relative overflow-hidden">
+                <div class="absolute -right-10 -bottom-10 opacity-10 text-8xl font-bold text-kalsel-gold">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+                <div class="relative z-10 max-w-2xl">
+                    <span class="inline-block px-2.5 py-0.5 bg-kalsel-gold/20 text-kalsel-gold text-[10px] sm:text-[11px] font-bold rounded-full mb-2 border border-kalsel-gold/30">
+                        <i class="fa-solid fa-shield-halved mr-1"></i> Mode Administrator Resmi
+                    </span>
+                    <h2 class="text-lg sm:text-3xl font-extrabold mb-1.5 text-kalsel-gold">Panel Kelola Asesmen Akhir Semester</h2>
+                    <p class="text-xs sm:text-sm text-gray-300 leading-relaxed mb-3">
+                        Kelola tautan soal, pantau jadwal ASAS Ganjil 2026/2027, dan akses rekapitulasi nilai peserta didik.
+                    </p>
+                    <div class="flex flex-wrap gap-2 text-[11px] font-medium">
+                        <span class="bg-white/10 px-2.5 py-1 rounded-lg border border-white/10"><i class="fa-solid fa-lock text-kalsel-gold mr-1"></i> Akses Terbatas Panitia</span>
+                        <span id="officialClockMobileAdmin" class="sm:hidden bg-kalsel-gold/15 text-kalsel-gold px-2.5 py-1 rounded-lg border border-kalsel-gold/25"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NAVIGASI TAB MENU DESKTOP/TABLET (SISWA) -->
+            <div id="navSiswa" class="hidden sm:flex overflow-x-auto gap-2 mb-5 border-b border-gray-200 pb-3 no-scrollbar">
+                <button onclick="switchTab('soal')" id="tabBtn-soal" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl font-bold text-xs transition-all bg-kalsel-maroon text-kalsel-gold shadow-md flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-pen"></i> Soal Ujian
+                </button>
+                <button onclick="switchTab('jadwal')" id="tabBtn-jadwal" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl font-bold text-xs transition-all bg-white text-gray-700 hover:bg-gray-100 border border-gray-200 flex items-center gap-1.5">
+                    <i class="fa-solid fa-calendar-days"></i> Jadwal Ulangan
+                </button>
+                <button onclick="switchTab('siswa')" id="tabBtn-siswa" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl font-bold text-xs transition-all bg-white text-gray-700 hover:bg-gray-100 border border-gray-200 flex items-center gap-1.5">
+                    <i class="fa-solid fa-users"></i> Daftar Nama Siswa
+                </button>
+            </div>
+
+            <!-- NAVIGASI TAB MENU DESKTOP/TABLET (ADMIN) -->
+            <div id="navAdmin" class="hidden sm:flex overflow-x-auto gap-2 mb-5 border-b border-gray-200 pb-3 no-scrollbar">
+                <button onclick="switchTab('admin-dashboard')" id="tabBtn-admin-dashboard" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl font-bold text-xs transition-all bg-kalsel-maroon text-kalsel-gold shadow-md flex items-center gap-1.5">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard
+                </button>
+                <button onclick="switchTab('jadwal')" id="tabBtn-admin-jadwal" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl font-bold text-xs transition-all bg-white text-gray-700 hover:bg-gray-100 border border-gray-200 flex items-center gap-1.5">
+                    <i class="fa-solid fa-calendar-days"></i> Jadwal Ulangan
+                </button>
+                <button onclick="switchTab('admin-soal')" id="tabBtn-admin-soal" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl font-bold text-xs transition-all bg-white text-gray-700 hover:bg-gray-100 border border-gray-200 flex items-center gap-1.5">
+                    <i class="fa-solid fa-link"></i> Kelola Link Soal
+                </button>
+                <button onclick="switchTab('admin-nilai')" id="tabBtn-admin-nilai" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl font-bold text-xs transition-all bg-white text-gray-700 hover:bg-gray-100 border border-gray-200 flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-excel"></i> Rekap Nilai (G-Sheets)
+                </button>
+            </div>
+
+            <!-- KONTEN TAB: JADWAL ULANGAN (DENGAN PILIHAN KELAS X, XI, XII & SEMUA KELAS) -->
+            <div id="tabContent-jadwal" class="tab-content space-y-4">
+                <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-8 card-shadow border border-gray-100">
+                    <!-- Header Jadwal -->
+                    <div class="border-b border-gray-100 pb-4 mb-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+                        <div>
+                            <span class="text-[10px] sm:text-xs font-bold text-kalsel-darkGold uppercase tracking-wider">Jadwal Resmi • 01 – 08 Desember 2026</span>
+                            <h3 class="text-lg sm:text-xl font-extrabold text-kalsel-maroon">Jadwal Asesmen Sumatif Akhir Semester</h3>
+                            <p class="text-xs text-gray-500 mt-0.5">SMA Negeri 1 Salam Babaris • Tahun Pelajaran 2026-2027</p>
+                        </div>
+                        <div class="flex items-center gap-2 bg-kalsel-cream px-3 py-2 rounded-xl border border-kalsel-gold/30 text-[11px] font-semibold text-kalsel-maroon">
+                            <i class="fa-solid fa-clock text-kalsel-darkGold"></i>
+                            <span>Senin–Kamis: 08.00–12.10 | Jum'at: 08.00–10.50</span>
+                        </div>
+                    </div>
+
+                    <!-- PILIHAN JADWAL ULANGAN PER KELAS (X, XI, XII & SEMUA) -->
+                    <div class="mb-5">
+                        <p class="text-xs font-bold text-gray-600 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
+                            <i class="fa-solid fa-filter text-kalsel-gold"></i> Pilihan Jadwal Ulangan Berdasarkan Kelas:
+                        </p>
+                        <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+                            <button onclick="selectScheduleClass('all')" id="schedBtn-all" class="sched-class-btn min-h-[44px] px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all border flex items-center justify-center gap-1.5 bg-kalsel-maroon text-kalsel-gold border-kalsel-maroon shadow-md active:scale-[0.98]">
+                                <i class="fa-solid fa-layer-group"></i> <span>Semua Kelas</span>
+                            </button>
+                            <button onclick="selectScheduleClass('x')" id="schedBtn-x" class="sched-class-btn min-h-[44px] px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all border flex items-center justify-center gap-1.5 bg-white text-gray-700 border-gray-200 hover:bg-kalsel-cream hover:border-kalsel-gold active:scale-[0.98]">
+                                <i class="fa-solid fa-graduation-cap"></i> <span>Kelas X (R1–4)</span>
+                            </button>
+                            <button onclick="selectScheduleClass('xi')" id="schedBtn-xi" class="sched-class-btn min-h-[44px] px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all border flex items-center justify-center gap-1.5 bg-white text-gray-700 border-gray-200 hover:bg-kalsel-cream hover:border-kalsel-gold active:scale-[0.98]">
+                                <i class="fa-solid fa-graduation-cap"></i> <span>Kelas XI (R5–7)</span>
+                            </button>
+                            <button onclick="selectScheduleClass('xii')" id="schedBtn-xii" class="sched-class-btn min-h-[44px] px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all border flex items-center justify-center gap-1.5 bg-white text-gray-700 border-gray-200 hover:bg-kalsel-cream hover:border-kalsel-gold active:scale-[0.98]">
+                                <i class="fa-solid fa-graduation-cap"></i> <span>Kelas XII (R8–10)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Indikator Kelas Terpilih -->
+                    <div id="scheduleClassBanner" class="mb-4 px-4 py-2.5 bg-kalsel-cream rounded-xl border border-kalsel-gold/40 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
+                        <span class="font-bold text-kalsel-maroon" id="scheduleClassTitle">
+                            <i class="fa-solid fa-calendar-week text-kalsel-darkGold mr-1.5"></i> Menampilkan: Jadwal Lengkap Semua Kelas (Ruang 1–10)
+                        </span>
+                        <span class="text-[11px] text-gray-500" id="scheduleClassMeta">6 Hari Pelaksanaan (01 – 08 Desember 2026)</span>
+                    </div>
+
+                    <!-- TAMPILAN MOBILE (CARD LAYOUT DINAMIS) -->
+                    <div id="scheduleMobileContainer" class="space-y-4 sm:hidden">
+                        <!-- Di-render otomatis oleh JavaScript -->
+                    </div>
+
+                    <!-- TAMPILAN DESKTOP (TABEL DINAMIS) -->
+                    <div class="hidden sm:block overflow-x-auto rounded-xl border border-gray-200 shadow-sm">
+                        <table class="w-full text-left text-sm border-collapse">
+                            <thead id="scheduleDesktopHead">
+                                <!-- Di-render otomatis oleh JavaScript -->
+                            </thead>
+                            <tbody id="scheduleDesktopBody" class="divide-y divide-gray-200 text-xs bg-white">
+                                <!-- Di-render otomatis oleh JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KONTEN TAB: SOAL UJIAN (SINKRON DENGAN JADWAL ASAS GANJIL 2026) -->
+            <div id="tabContent-soal" class="tab-content hidden space-y-4">
+                <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-8 card-shadow border border-gray-100">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-gray-100 pb-3 mb-4 gap-2">
+                        <div>
+                            <span class="text-[10px] sm:text-xs font-bold text-kalsel-darkGold uppercase tracking-wider">ASAS Ganjil • TP 2026/2027</span>
+                            <h3 class="text-lg sm:text-xl font-extrabold text-kalsel-maroon">Portal Naskah Soal Ujian</h3>
+                        </div>
+                        <div class="bg-kalsel-cream px-3 py-1.5 rounded-xl border border-kalsel-gold/30 text-[11px] font-medium text-gray-700 w-full sm:w-auto text-center">
+                            <i class="fa-solid fa-clock text-kalsel-maroon mr-1"></i> Sesuai Jadwal ASAS Ganjil 2026
+                        </div>
+                    </div>
+
+                    <p class="text-xs text-gray-600 mb-4">Berikut adalah daftar soal ujian untuk <span id="soal-kelas-display" class="font-bold text-kalsel-maroon bg-kalsel-gold/20 px-2 py-0.5 rounded shadow-sm"></span>. Silakan pilih hari pelaksanaan ujian:</p>
+
+                    <!-- CONTAINER SESI SIMULASI (Untuk Seluruh Kelas, di-render dinamis oleh JS) -->
+                    <div id="soal-sesi-simulasi" class="hidden space-y-3 mb-4"></div>
+
+                    <!-- CONTAINER KELAS X (Di-render dinamis oleh JS) -->
+                    <div id="soal-kelas-x" class="soal-container hidden space-y-3"></div>
+
+                    <!-- CONTAINER KELAS XI (Di-render dinamis oleh JS) -->
+                    <div id="soal-kelas-xi" class="soal-container hidden space-y-3"></div>
+
+                    <!-- CONTAINER KELAS XII (Di-render dinamis oleh JS) -->
+                    <div id="soal-kelas-xii" class="soal-container hidden space-y-3"></div>
+                </div>
+            </div>
+
+            <!-- KONTEN TAB: NAMA SISWA -->
+            <div id="tabContent-siswa" class="tab-content hidden space-y-4">
+                <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-8 card-shadow border border-gray-100">
+                    <div class="border-b border-gray-100 pb-3 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <span class="text-[10px] sm:text-xs font-bold text-kalsel-darkGold uppercase tracking-wider">Direktori Peserta • 312 Siswa</span>
+                            <h3 class="text-lg sm:text-xl font-extrabold text-kalsel-maroon">Daftar Nama Siswa Peserta Ujian</h3>
+                            <p class="text-xs text-gray-500 mt-0.5">Pilih kelas atau cari nama, nomor urut, dan email belajar.id peserta ujian di bawah ini.</p>
+                        </div>
+                        <div class="relative w-full sm:w-72">
+                            <i class="fa-solid fa-magnifying-glass text-gray-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="studentSearchInput" oninput="renderStudentDirectory(this.value)" placeholder="Cari nama / email / ruang..." class="w-full min-h-[44px] pl-9 pr-3 py-2.5 rounded-xl border border-gray-300 text-base sm:text-xs focus:outline-none focus:ring-2 focus:ring-kalsel-maroon bg-gray-50/50">
+                        </div>
+                    </div>
+
+                    <div id="studentDirectoryContainer" class="space-y-3">
+                        <!-- Di-render otomatis oleh JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- KONTEN TAB ADMIN: DASHBOARD -->
+            <div id="tabContent-admin-dashboard" class="tab-content hidden space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+                    <div class="bg-white rounded-2xl p-5 card-shadow border border-gray-100 flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xl font-bold">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500 font-bold uppercase">Total Siswa Terdata</p>
+                            <h4 class="text-2xl font-extrabold text-gray-800" id="adminTotalSiswa">312 Siswa</h4>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 card-shadow border border-gray-100 flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-green-100 text-green-600 flex items-center justify-center text-xl font-bold">
+                            <i class="fa-solid fa-calendar-days"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500 font-bold uppercase">Durasi ASAS Ganjil</p>
+                            <h4 class="text-2xl font-extrabold text-gray-800">6 Hari</h4>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 card-shadow border border-gray-100 flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center text-xl font-bold">
+                            <i class="fa-solid fa-book-open"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500 font-bold uppercase">Total Sesi Mapel</p>
+                            <h4 class="text-2xl font-extrabold text-gray-800" id="adminTotalSesi">52 Sesi</h4>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-8 card-shadow border border-gray-100">
+                    <h3 class="text-lg font-extrabold text-kalsel-maroon mb-2"><i class="fa-solid fa-bullhorn mr-2"></i>Pengingat Guru / Panitia</h3>
+                    <p class="text-sm text-gray-600 border-l-4 border-kalsel-gold pl-3 py-1">Pastikan seluruh link Google Form telah diatur menjadi <span class="font-bold">"Accepting Responses"</span> sebelum jadwal ujian dimulai agar siswa dapat segera mengerjakan tanpa halangan. Gunakan tab <span class="font-bold">Kelola Link Soal</span> untuk memeriksa pengaturan.</p>
+                </div>
+            </div>
+
+            <!-- KONTEN TAB ADMIN: KELOLA SOAL -->
+            <div id="tabContent-admin-soal" class="tab-content hidden space-y-4">
+                <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-8 card-shadow border border-gray-100">
+                    <div class="border-b border-gray-100 pb-3 mb-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                        <div>
+                            <h3 class="text-lg sm:text-xl font-extrabold text-kalsel-maroon">Direktori Master Soal (Khusus Admin)</h3>
+                            <p class="text-xs text-gray-500 mt-0.5">Kelola dan tambahkan tautan (link) ujian untuk setiap mata pelajaran sesuai Jadwal ASAS Ganjil 2026.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                            <span id="syncStatusBadge" class="text-[11px] font-bold px-3 py-2 rounded-xl bg-amber-100 text-amber-800 border border-amber-200 flex items-center gap-1.5 flex-1 sm:flex-none justify-center">
+                                <i class="fa-solid fa-rotate fa-spin"></i> Menghubungkan penyimpanan...
+                            </span>
+                            <button type="button" onclick="manualSaveUjianData()" class="min-h-[42px] px-4 py-2 bg-kalsel-maroon hover:bg-kalsel-darkMaroon active:scale-[0.98] text-kalsel-gold text-xs font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-1.5 w-full sm:w-auto">
+                                <i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4 text-sm">
+                        <!-- Grup Sesi Simulasi -->
+                        <details class="border border-kalsel-gold/50 rounded-xl overflow-hidden group" open>
+                            <summary class="bg-kalsel-cream px-3.5 sm:px-4 py-3 font-bold text-kalsel-maroon text-xs uppercase flex flex-wrap justify-between items-center gap-2 cursor-pointer list-none min-h-[48px]">
+                                <span class="flex items-center gap-2"><i class="fa-solid fa-flask-vial text-kalsel-darkGold"></i> Sesi Simulasi (Semua Kelas)</span>
+                                <div class="flex items-center gap-2 ml-auto">
+                                    <button type="button" onclick="event.stopPropagation(); openAddLinkModal('simulasi')" class="min-h-[34px] bg-kalsel-emerald text-white px-3 py-1.5 rounded-lg text-[11px] font-bold hover:bg-green-700 active:scale-[0.97] transition-all shadow-sm"><i class="fa-solid fa-plus mr-1"></i> Simulasi Baru</button>
+                                    <i class="fa-solid fa-chevron-down text-gray-400 group-open:rotate-180 transition-transform"></i>
+                                </div>
+                            </summary>
+                            <div class="p-3 sm:p-4 space-y-2.5" id="admin-grup-simulasi-list"></div>
+                        </details>
+
+                        <!-- Grup X -->
+                        <details class="border border-gray-200 rounded-xl overflow-hidden group" open>
+                            <summary class="bg-gray-100 px-3.5 sm:px-4 py-3 font-bold text-gray-700 text-xs uppercase flex flex-wrap justify-between items-center gap-2 cursor-pointer list-none min-h-[48px]">
+                                <span class="flex items-center gap-2"><i class="fa-solid fa-folder-open text-kalsel-gold"></i> Kelas X (Ruang 1–4)</span>
+                                <div class="flex items-center gap-2 ml-auto">
+                                    <button type="button" onclick="event.stopPropagation(); openAddLinkModal('x')" class="min-h-[34px] bg-kalsel-emerald text-white px-3 py-1.5 rounded-lg text-[11px] font-bold hover:bg-green-700 active:scale-[0.97] transition-all shadow-sm"><i class="fa-solid fa-plus mr-1"></i> Mapel Baru</button>
+                                    <i class="fa-solid fa-chevron-down text-gray-400 group-open:rotate-180 transition-transform"></i>
+                                </div>
+                            </summary>
+                            <div class="p-3 sm:p-4 space-y-2.5" id="admin-grup-x-list"></div>
+                        </details>
+
+                        <!-- Grup XI A & XI B -->
+                        <details class="border border-gray-200 rounded-xl overflow-hidden group">
+                            <summary class="bg-gray-100 px-3.5 sm:px-4 py-3 font-bold text-gray-700 text-xs uppercase flex flex-wrap justify-between items-center gap-2 cursor-pointer list-none min-h-[48px]">
+                                <span class="flex items-center gap-2"><i class="fa-solid fa-folder-open text-kalsel-gold"></i> Kelas XI A &amp; B (R5–6)</span>
+                                <div class="flex items-center gap-2 ml-auto">
+                                    <button type="button" onclick="event.stopPropagation(); openAddLinkModal('xi_ab')" class="min-h-[34px] bg-kalsel-emerald text-white px-3 py-1.5 rounded-lg text-[11px] font-bold hover:bg-green-700 active:scale-[0.97] transition-all shadow-sm"><i class="fa-solid fa-plus mr-1"></i> Mapel Baru</button>
+                                    <i class="fa-solid fa-chevron-down text-gray-400 group-open:rotate-180 transition-transform"></i>
+                                </div>
+                            </summary>
+                            <div class="p-3 sm:p-4 space-y-2.5" id="admin-grup-xi_ab-list"></div>
+                        </details>
+
+                        <!-- Grup XI C -->
+                        <details class="border border-gray-200 rounded-xl overflow-hidden group">
+                            <summary class="bg-gray-100 px-3.5 sm:px-4 py-3 font-bold text-gray-700 text-xs uppercase flex flex-wrap justify-between items-center gap-2 cursor-pointer list-none min-h-[48px]">
+                                <span class="flex items-center gap-2"><i class="fa-solid fa-folder-open text-kalsel-gold"></i> Kelas XI C (Ruang 7)</span>
+                                <div class="flex items-center gap-2 ml-auto">
+                                    <button type="button" onclick="event.stopPropagation(); openAddLinkModal('xi_c')" class="min-h-[34px] bg-kalsel-emerald text-white px-3 py-1.5 rounded-lg text-[11px] font-bold hover:bg-green-700 active:scale-[0.97] transition-all shadow-sm"><i class="fa-solid fa-plus mr-1"></i> Mapel Baru</button>
+                                    <i class="fa-solid fa-chevron-down text-gray-400 group-open:rotate-180 transition-transform"></i>
+                                </div>
+                            </summary>
+                            <div class="p-3 sm:p-4 space-y-2.5" id="admin-grup-xi_c-list"></div>
+                        </details>
+
+                        <!-- Grup XII A & XII B -->
+                        <details class="border border-gray-200 rounded-xl overflow-hidden group">
+                            <summary class="bg-gray-100 px-3.5 sm:px-4 py-3 font-bold text-gray-700 text-xs uppercase flex flex-wrap justify-between items-center gap-2 cursor-pointer list-none min-h-[48px]">
+                                <span class="flex items-center gap-2"><i class="fa-solid fa-folder-open text-kalsel-gold"></i> Kelas XII A &amp; B (R8–9)</span>
+                                <div class="flex items-center gap-2 ml-auto">
+                                    <button type="button" onclick="event.stopPropagation(); openAddLinkModal('xii_ab')" class="min-h-[34px] bg-kalsel-emerald text-white px-3 py-1.5 rounded-lg text-[11px] font-bold hover:bg-green-700 active:scale-[0.97] transition-all shadow-sm"><i class="fa-solid fa-plus mr-1"></i> Mapel Baru</button>
+                                    <i class="fa-solid fa-chevron-down text-gray-400 group-open:rotate-180 transition-transform"></i>
+                                </div>
+                            </summary>
+                            <div class="p-3 sm:p-4 space-y-2.5" id="admin-grup-xii_ab-list"></div>
+                        </details>
+
+                        <!-- Grup XII C -->
+                        <details class="border border-gray-200 rounded-xl overflow-hidden group">
+                            <summary class="bg-gray-100 px-3.5 sm:px-4 py-3 font-bold text-gray-700 text-xs uppercase flex flex-wrap justify-between items-center gap-2 cursor-pointer list-none min-h-[48px]">
+                                <span class="flex items-center gap-2"><i class="fa-solid fa-folder-open text-kalsel-gold"></i> Kelas XII C (Ruang 10)</span>
+                                <div class="flex items-center gap-2 ml-auto">
+                                    <button type="button" onclick="event.stopPropagation(); openAddLinkModal('xii_c')" class="min-h-[34px] bg-kalsel-emerald text-white px-3 py-1.5 rounded-lg text-[11px] font-bold hover:bg-green-700 active:scale-[0.97] transition-all shadow-sm"><i class="fa-solid fa-plus mr-1"></i> Mapel Baru</button>
+                                    <i class="fa-solid fa-chevron-down text-gray-400 group-open:rotate-180 transition-transform"></i>
+                                </div>
+                            </summary>
+                            <div class="p-3 sm:p-4 space-y-2.5" id="admin-grup-xii_c-list"></div>
+                        </details>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KONTEN TAB ADMIN: REKAP NILAI -->
+            <div id="tabContent-admin-nilai" class="tab-content hidden space-y-4">
+                <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-8 card-shadow border border-gray-100">
+                    <div class="text-center py-6 sm:py-8">
+                        <div class="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-4">
+                            <i class="fa-solid fa-file-excel"></i>
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-extrabold text-gray-800 mb-2">Rekapitulasi Nilai &amp; Respon</h3>
+                        <p class="text-xs sm:text-sm text-gray-500 mb-6 max-w-md mx-auto">Akses spreadsheet yang berisi seluruh jawaban siswa dan nilai otomatis. Pastikan menggunakan akun Google Workspace sekolah (@belajar.id) Anda.</p>
+                        
+                        <div class="flex flex-col sm:flex-row justify-center gap-3">
+                            <button onclick="showModal('Info', 'Membuka Google Sheets Rekap Nilai Kelas X (Simulasi)')" class="min-h-[46px] px-4 py-2.5 bg-[#0F9D58] hover:bg-green-700 active:scale-[0.98] text-white text-sm font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-table-list"></i> Nilai Kelas X
+                            </button>
+                            <button onclick="showModal('Info', 'Membuka Google Sheets Rekap Nilai Kelas XI (Simulasi)')" class="min-h-[46px] px-4 py-2.5 bg-[#0F9D58] hover:bg-green-700 active:scale-[0.98] text-white text-sm font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-table-list"></i> Nilai Kelas XI
+                            </button>
+                            <button onclick="showModal('Info', 'Membuka Google Sheets Rekap Nilai Kelas XII (Simulasi)')" class="min-h-[46px] px-4 py-2.5 bg-[#0F9D58] hover:bg-green-700 active:scale-[0.98] text-white text-sm font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-table-list"></i> Nilai Kelas XII
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- FOOTER (Dengan ruang ekstra di bawah pada tampilan potret agar tidak tertutup navigasi bawah) -->
+        <footer class="bg-kalsel-darkMaroon text-gray-300 pt-5 pb-24 sm:pb-5 border-t-2 border-kalsel-gold/30 mt-8">
+            <div class="max-w-7xl mx-auto px-4 text-center text-xs">
+                <p class="font-bold text-kalsel-gold mb-1">SMA NEGERI 1 SALAM BABARIS</p>
+                <p class="text-[11px] text-gray-300 mb-1">Portal Resmi Asesmen Akhir Semester (ASAS) Ganjil TP 2026/2027</p>
+                <p>Pendidik Mata Pelajaran Bahasa Indonesia: <span class="text-white font-medium">M. Maulidi Martadwipantara, S.Pd</span></p>
+            </div>
+        </footer>
+
+        <!-- NAVIGASI BAWAH KHUSUS GAWAI / SMARTPHONE POTRET (PESERTA UJIAN) -->
+        <nav id="mobileBottomNavSiswa" class="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t-2 border-kalsel-gold/50 shadow-[0_-4px_20px_rgba(44,5,11,0.12)] safe-bottom" aria-label="Navigasi Peserta Ujian">
+            <div class="grid grid-cols-3 gap-1 px-2 py-1.5">
+                <button type="button" onclick="switchTab('soal')" id="mobBtn-soal" class="mob-tab-btn min-h-[52px] rounded-xl flex flex-col items-center justify-center gap-1 text-[11px] font-bold transition-all bg-kalsel-maroon text-kalsel-gold shadow-sm">
+                    <i class="fa-solid fa-file-pen text-base"></i>
+                    <span>Soal Ujian</span>
+                </button>
+                <button type="button" onclick="switchTab('jadwal')" id="mobBtn-jadwal" class="mob-tab-btn min-h-[52px] rounded-xl flex flex-col items-center justify-center gap-1 text-[11px] font-bold transition-all text-gray-500 hover:bg-gray-100">
+                    <i class="fa-solid fa-calendar-days text-base"></i>
+                    <span>Jadwal</span>
+                </button>
+                <button type="button" onclick="switchTab('siswa')" id="mobBtn-siswa" class="mob-tab-btn min-h-[52px] rounded-xl flex flex-col items-center justify-center gap-1 text-[11px] font-bold transition-all text-gray-500 hover:bg-gray-100">
+                    <i class="fa-solid fa-users text-base"></i>
+                    <span>Data Siswa</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- NAVIGASI BAWAH KHUSUS GAWAI / SMARTPHONE POTRET (ADMINISTRATOR) -->
+        <nav id="mobileBottomNavAdmin" class="hidden sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t-2 border-kalsel-gold/50 shadow-[0_-4px_20px_rgba(44,5,11,0.12)] safe-bottom" aria-label="Navigasi Administrator">
+            <div class="grid grid-cols-4 gap-1 px-1.5 py-1.5">
+                <button type="button" onclick="switchTab('admin-dashboard')" id="mobBtn-admin-dashboard" class="mob-tab-btn min-h-[52px] rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] font-bold transition-all bg-kalsel-maroon text-kalsel-gold shadow-sm">
+                    <i class="fa-solid fa-chart-line text-base"></i>
+                    <span>Beranda</span>
+                </button>
+                <button type="button" onclick="switchTab('jadwal')" id="mobBtn-admin-jadwal" class="mob-tab-btn min-h-[52px] rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] font-bold transition-all text-gray-500 hover:bg-gray-100">
+                    <i class="fa-solid fa-calendar-days text-base"></i>
+                    <span>Jadwal</span>
+                </button>
+                <button type="button" onclick="switchTab('admin-soal')" id="mobBtn-admin-soal" class="mob-tab-btn min-h-[52px] rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] font-bold transition-all text-gray-500 hover:bg-gray-100">
+                    <i class="fa-solid fa-link text-base"></i>
+                    <span>Link Soal</span>
+                </button>
+                <button type="button" onclick="switchTab('admin-nilai')" id="mobBtn-admin-nilai" class="mob-tab-btn min-h-[52px] rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] font-bold transition-all text-gray-500 hover:bg-gray-100">
+                    <i class="fa-solid fa-file-excel text-base"></i>
+                    <span>Nilai</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- GOOGLE SHEETS CLOUD SYNC (FULL ONLINE) -->
+    <script>
+        const GOOGLE_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzJjVh3NxJ3rt6snH3dlUeAKphXCFUjNqSJ6hRVrWJLJXWfGjc27W0tXUzbdtNZPSHhDA/exec";
+
+        async function initGoogleSheetsStorage() {
+            const badge = document.getElementById('syncStatusBadge');
+            if (!GOOGLE_SHEET_API_URL || GOOGLE_SHEET_API_URL.includes('TEMPEL_URL')) {
+                if (badge) {
+                    badge.className = "text-[11px] font-bold px-3 py-1.5 rounded-xl bg-blue-100 text-blue-800 border border-blue-200 flex items-center gap-1.5";
+                    badge.innerHTML = '<i class="fa-solid fa-database"></i> Penyimpanan Lokal Aktif';
+                }
+                return;
+            }
+
+            // Fungsi simpan ke Google Sheets saat Admin menekan Simpan Perubahan / ubah link
+            window.__saveCloudUjianData = async function(items) {
+                try {
+                    const res = await fetch(GOOGLE_SHEET_API_URL, {
+                        method: 'POST',
+                        redirect: 'follow',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ items: items })
+                    });
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    if (badge) {
+                        badge.className = "text-[11px] font-bold px-3 py-1.5 rounded-xl bg-green-100 text-green-800 border border-green-200 flex items-center gap-1.5";
+                        badge.innerHTML = '<i class="fa-solid fa-cloud-check"></i> Tersimpan di Google Sheets';
+                    }
+                    return true;
+                } catch (err) {
+                    // Fallback aman jika Google Apps Script diblokir oleh kebijakan CORS/domain sekolah atau saat offline
+                    if (badge) {
+                        badge.className = "text-[11px] font-bold px-3 py-1.5 rounded-xl bg-blue-100 text-blue-800 border border-blue-200 flex items-center gap-1.5";
+                        badge.innerHTML = '<i class="fa-solid fa-database"></i> Tersimpan Lokal (Aktif)';
+                    }
+                    return false;
+                }
+            };
+
+            // Ambil data link soal terbaru dari Google Sheets saat portal dibuka (dengan timeout & fallback tanpa error konsol)
+            try {
+                if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+                    throw new Error('Offline');
+                }
+                const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                const timeoutId = controller ? setTimeout(() => controller.abort(), 5000) : null;
+
+                const response = await fetch(GOOGLE_SHEET_API_URL, {
+                    method: 'GET',
+                    redirect: 'follow',
+                    cache: 'no-store',
+                    signal: controller ? controller.signal : undefined
+                });
+                if (timeoutId) clearTimeout(timeoutId);
+
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                const contentType = response.headers.get('content-type') || '';
+                if (!contentType.includes('application/json') && !contentType.includes('text/plain')) {
+                    throw new Error('Respon non-JSON (memerlukan izin akses Google Workspace)');
+                }
+
+                const sheetItems = await response.json();
+                if (Array.isArray(sheetItems) && sheetItems.length > 0) {
+                    const mergedItems = normalizeUjianItems(sheetItems);
+                    window.__ujianCache = mergedItems;
+                    try {
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedItems));
+                    } catch (e) {}
+                    if (typeof window.renderUjianUI === 'function') {
+                        window.renderUjianUI();
+                    }
+                }
+                if (badge) {
+                    badge.className = "text-[11px] font-bold px-3 py-1.5 rounded-xl bg-green-100 text-green-800 border border-green-200 flex items-center gap-1.5";
+                    badge.innerHTML = '<i class="fa-solid fa-cloud-check"></i> Terhubung ke Google Sheets';
+                }
+            } catch (err) {
+                // Gunakan data bawaan/lokal secara otomatis tanpa memunculkan error merah di konsol
+                if (badge) {
+                    badge.className = "text-[11px] font-bold px-3 py-1.5 rounded-xl bg-blue-100 text-blue-800 border border-blue-200 flex items-center gap-1.5";
+                    badge.innerHTML = '<i class="fa-solid fa-database"></i> Penyimpanan Lokal Aktif';
+                }
+            }
+        }
+
+        async function fetchCloudUjianData(isInitial = false) {
+            try {
+                if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+                const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                const timeoutId = controller ? setTimeout(() => controller.abort(), 5000) : null;
+                const sep = GOOGLE_SHEET_API_URL.includes('?') ? '&' : '?';
+                const response = await fetch(GOOGLE_SHEET_API_URL + sep + 't=' + Date.now(), {
+                    method: 'GET',
+                    redirect: 'follow',
+                    cache: 'no-store',
+                    signal: controller ? controller.signal : undefined
+                });
+                if (timeoutId) clearTimeout(timeoutId);
+                if (!response.ok) return;
+                const contentType = response.headers.get('content-type') || '';
+                if (!contentType.includes('application/json') && !contentType.includes('text/plain')) return;
+                const sheetItems = await response.json();
+                if (Array.isArray(sheetItems) && sheetItems.length > 0) {
+                    const mergedItems = normalizeUjianItems(sheetItems);
+                    const prevJson = JSON.stringify(window.__ujianCache || []);
+                    const nextJson = JSON.stringify(mergedItems);
+                    if (prevJson !== nextJson) {
+                        window.__ujianCache = mergedItems;
+                        try {
+                            localStorage.setItem(STORAGE_KEY, nextJson);
+                        } catch (e) {}
+                        if (typeof window.renderUjianUI === 'function') {
+                            window.renderUjianUI();
+                        }
+                    }
+                }
+                const badge = document.getElementById('syncStatusBadge');
+                if (badge) {
+                    badge.className = "text-[11px] font-bold px-3 py-1.5 rounded-xl bg-green-100 text-green-800 border border-green-200 flex items-center gap-1.5";
+                    badge.innerHTML = '<i class="fa-solid fa-cloud-check"></i> Terhubung ke Google Sheets';
+                }
+            } catch (err) {}
+        }
+
+        setInterval(() => fetchCloudUjianData(false), 15000);
+
+        window.addEventListener('DOMContentLoaded', initGoogleSheetsStorage);
+    </script>
+
+    <!-- JAVASCRIPT LOGIKA INTERAKTIF -->
+    <script>
+        let currentLoginRole = 'siswa';
+        let activeScheduleFilter = 'all'; // Pilihan jadwal aktif: 'all', 'x', 'xi', 'xii'
+        const STORAGE_KEY = 'ujianData_ASAS_Ganjil_2026_v16';
+        window.__ujianCache = null;
+        window.__sessionAuth = { name: '', className: '', role: 'siswa' };
+
+        // =========================================================================
+        // DAFTAR TAUTAN GOOGLE FORM RESMI ASAS GANJIL 2026/2027 (TERMASUK SIMULASI)
+        // Tertanam langsung agar langsung tersedia di seluruh perangkat via QR Code
+        // =========================================================================
+        const LINK_SOAL_RESMI = {
+            // 1. Sesi Simulasi (Seluruh Kelas)
+            'simulasi|SIMULASI': { url: 'https://forms.gle/JpSjuz24uQgNijyq8', active: true },
+
+            // Kelas X (X A, B, C, D / Ruang 1-4)
+            'x|B. INDO': { url: 'https://forms.gle/MS1fqEyWZRwGQzJR9', active: true }, // Bahasa Indonesia X
+            'x|EKO':     { url: 'https://forms.gle/MUbfr83rBTA1zzkD7', active: true }, // Ekonomi X
+            'x|PKWU':    { url: 'https://forms.gle/cN6zXRRGjj4murBC8', active: true }, // PKWU X A,B,C,D
+            'x|BIO':     { url: 'https://forms.gle/fKxg9Mavzd3zMFg77', active: true }, // Biologi X
+            'x|SEJ':     { url: 'https://forms.gle/6T6qC3SDwtbajUwL6', active: true }, // Sejarah X
+            'x|PBAP':    { url: 'https://forms.gle/3YS9TYCGEBue8Hqm8', active: true }, // PAI X
+            'x|B. ING':  { url: 'https://forms.gle/WQSCpwiPyV8S5EVy8', active: true }, // Bahasa Inggris X
+            'x|GEO':     { url: 'https://forms.gle/hBjeqo12s3vwLzbV9', active: true }, // Geografi X
+            'x|MULOK':   { url: 'https://forms.gle/fELoCU3c6vNxTWC47', active: true }, // PAQ X
+            'x|MTK':     { url: 'https://forms.gle/5BSaJwNnKKW4RdfG6', active: true }, // Matematika X
+            'x|PP':      { url: 'https://forms.gle/L3dZ1o8H42YDsBAUA', active: true }, // PKN X
+            'x|KIM':     { url: 'https://forms.gle/quXzNzH54aZCQuWP6', active: true }, // Kimia X
+            'x|INF':     { url: 'https://forms.gle/FZ4jXKeoNwXfnKQPA', active: true }, // Informatika X
+            'x|PJOK':    { url: 'https://forms.gle/M9vkcisY6j81XYrv6', active: true }, // PJOK X
+            'x|FIS':     { url: 'https://forms.gle/9scd7cHMaKv7FNBE7', active: true }, // Fisika X
+            'x|SOS':     { url: 'https://forms.gle/yNRTTU3M54wwC81o9', active: true }, // Sosiologi X
+
+            // Kelas XI A & XI B (Ruang 5-6)
+            'xi_ab|B. INDO': { url: 'https://forms.gle/8k5QgfGgEfaKuj158', active: true }, // Bahasa Indonesia XI A,B,C
+            'xi_ab|EKO':     { url: 'https://forms.gle/HoyU2K3reRu7AmDs7', active: true }, // Ekonomi XI A,B
+            'xi_ab|PKWU':    { url: 'https://forms.gle/qwg97efrgog58LDB9', active: true }, // PKWU XI A,B,C
+            'xi_ab|SOS':     { url: 'https://forms.gle/FjaG2HdGvBt2NPfr9', active: true }, // Sosiologi XI A,B
+            'xi_ab|SEJ':     { url: 'https://forms.gle/hqwWgkndPpMtaCUM6', active: true }, // Sejarah XI A,B,C
+            'xi_ab|PBAP':    { url: 'https://forms.gle/M953EhtKAcEhFMrT6', active: true }, // PAI XI A,B,C
+            'xi_ab|B. ING':  { url: 'https://forms.gle/SNGjQ84Pk4tBSEaz7', active: true }, // Bahasa Inggris XI A (XI B ditambah terpisah)
+            'xi_ab|GEO':     { url: 'https://forms.gle/tzja8xfJEAjPWm3w5', active: true }, // Geografi XI A,B,C
+            'xi_ab|MULOK':   { url: 'https://forms.gle/VPYxtgYSYyfp7tp38', active: true }, // PAQ XI A,B,C
+            'xi_ab|MTK':     { url: 'https://forms.gle/W5Pka7XuxnU3xDfC8', active: true }, // Matematika XI A,B,C
+            'xi_ab|PP':      { url: 'https://forms.gle/UTeQg34vMxsijLAz8', active: true }, // PKN XI A,B,C
+            'xi_ab|SENI':    { url: 'https://forms.gle/j8tpsQyRKw9M8CNk8', active: true }, // Seni Budaya XI A,B,C
+            'xi_ab|B.ARAB':  { url: 'https://forms.gle/1uV61JCuHWEFzKPU7', active: true }, // Bahasa Arab XI A,B,C
+            'xi_ab|PJOK':    { url: 'https://forms.gle/sk85hKUFzjdMHJiU9', active: true }, // PJOK XI A,B,C
+
+            // Kelas XI C (Ruang 7)
+            'xi_c|B. INDO': { url: 'https://forms.gle/8k5QgfGgEfaKuj158', active: true }, // Bahasa Indonesia XI A,B,C
+            'xi_c|FIS':     { url: 'https://forms.gle/rtTUAZvHrTPeDAbD6', active: true }, // Fisika XI C
+            'xi_c|PKWU':    { url: 'https://forms.gle/qwg97efrgog58LDB9', active: true }, // PKWU XI A,B,C
+            'xi_c|BIO':     { url: 'https://forms.gle/uAKT4EfWemcMz8dJA', active: true }, // Biologi XI C
+            'xi_c|SEJ':     { url: 'https://forms.gle/hqwWgkndPpMtaCUM6', active: true }, // Sejarah XI A,B,C
+            'xi_c|PBAP':    { url: 'https://forms.gle/M953EhtKAcEhFMrT6', active: true }, // PAI XI A,B,C
+            'xi_c|B. ING':  { url: 'https://forms.gle/283UG6xEEiLrXQoMA', active: true }, // Bahasa Inggris XI B,C
+            'xi_c|KIM':     { url: 'https://forms.gle/xZ3WcX54CeNmU6Vb6', active: true }, // Kimia XI C
+            'xi_c|MULOK':   { url: 'https://forms.gle/VPYxtgYSYyfp7tp38', active: true }, // PAQ XI A,B,C
+            'xi_c|MTK':     { url: 'https://forms.gle/W5Pka7XuxnU3xDfC8', active: true }, // Matematika XI A,B,C
+            'xi_c|PP':      { url: 'https://forms.gle/UTeQg34vMxsijLAz8', active: true }, // PKN XI A,B,C
+            'xi_c|SENI':    { url: 'https://forms.gle/j8tpsQyRKw9M8CNk8', active: true }, // Seni Budaya XI A,B,C
+            'xi_c|B.ARAB':  { url: 'https://forms.gle/1uV61JCuHWEFzKPU7', active: true }, // Bahasa Arab XI A,B,C
+            'xi_c|PJOK':    { url: 'https://forms.gle/sk85hKUFzjdMHJiU9', active: true }, // PJOK XI A,B,C
+
+            // Kelas XII A & XII B (Ruang 8-9)
+            'xii_ab|B. INDO': { url: 'https://forms.gle/41XSzGnmNmP3JXsx5', active: true }, // Bahasa Indonesia XII A,B,C
+            'xii_ab|EKO':     { url: 'https://forms.gle/wU1uxDmbqTrHVHdG8', active: true }, // Ekonomi XII A,B
+            'xii_ab|PKWU':    { url: 'https://forms.gle/E53bVHnNdtWYuAHG9', active: true }, // PKWU XII A,B,C
+            'xii_ab|SOS':     { url: 'https://forms.gle/M7Mgnpn1CiL1RYci6', active: true }, // Sosiologi XII A,B
+            'xii_ab|SEJ':     { url: 'https://forms.gle/q38YrDhfsmrfY6tA8', active: true }, // Sejarah XII A,B,C
+            'xii_ab|PBAP':    { url: 'https://forms.gle/KUYTvWxcP65DwcjLA', active: true }, // PAI XII A,B,C
+            'xii_ab|B. ING':  { url: 'https://forms.gle/VJdDD6GkyxfjyuU5A', active: true }, // Bahasa Inggris XII A,B,C
+            'xii_ab|GEO':     { url: 'https://forms.gle/H4UYcbPhTmGcSTbx7', active: true }, // Geografi XII A,B,C
+            'xii_ab|MULOK':   { url: 'https://forms.gle/CRa4HbTg83LpXYU47', active: true }, // PAQ XII A,B,C
+            'xii_ab|MTK':     { url: 'https://forms.gle/kT86G4NH2e4bgU6SA', active: true }, // Matematika XII A,B,C
+            'xii_ab|PP':      { url: 'https://forms.gle/rF4M4Nn9MA8zhbnG8', active: true }, // PKN XII A,B,C
+            'xii_ab|SENI':    { url: 'https://forms.gle/bDPCNVNhCEeNPojF7', active: true }, // Seni Budaya XII A,B,C
+            'xii_ab|INF':     { url: 'https://forms.gle/KFSTqyXAzEUdNAcp6', active: true }, // Informatika XII A,B,C
+            'xii_ab|PJOK':    { url: 'https://forms.gle/GftQE1r5N3gUWzts6', active: true }, // PJOK XII A,B,C
+
+            // Kelas XII C (Ruang 10)
+            'xii_c|B. INDO': { url: 'https://forms.gle/41XSzGnmNmP3JXsx5', active: true }, // Bahasa Indonesia XII A,B,C
+            'xii_c|FIS':     { url: 'https://forms.gle/aiunDWe32Jdtnksi7', active: true }, // Fisika XII C
+            'xii_c|PKWU':    { url: 'https://forms.gle/E53bVHnNdtWYuAHG9', active: true }, // PKWU XII A,B,C
+            'xii_c|BIO':     { url: 'https://forms.gle/vJauGcy37HM9pezs5', active: true }, // Biologi XII C
+            'xii_c|SEJ':     { url: 'https://forms.gle/q38YrDhfsmrfY6tA8', active: true }, // Sejarah XII A,B,C
+            'xii_c|PBAP':    { url: 'https://forms.gle/KUYTvWxcP65DwcjLA', active: true }, // PAI XII A,B,C
+            'xii_c|B. ING':  { url: 'https://forms.gle/VJdDD6GkyxfjyuU5A', active: true }, // Bahasa Inggris XII A,B,C
+            'xii_c|KIM':     { url: 'https://forms.gle/Q5Lx29MqWY6zWSE16', active: true }, // Kimia XII C
+            'xii_c|MULOK':   { url: 'https://forms.gle/CRa4HbTg83LpXYU47', active: true }, // PAQ XII A,B,C
+            'xii_c|MTK':     { url: 'https://forms.gle/kT86G4NH2e4bgU6SA', active: true }, // Matematika XII A,B,C
+            'xii_c|PP':      { url: 'https://forms.gle/rF4M4Nn9MA8zhbnG8', active: true }, // PKN XII A,B,C
+            'xii_c|SENI':    { url: 'https://forms.gle/bDPCNVNhCEeNPojF7', active: true }, // Seni Budaya XII A,B,C
+            'xii_c|INF':     { url: 'https://forms.gle/KFSTqyXAzEUdNAcp6', active: true }, // Informatika XII A,B,C
+            'xii_c|PJOK':    { url: 'https://forms.gle/GftQE1r5N3gUWzts6', active: true }  // PJOK XII A,B,C
+        };
+
+        // Daftar 14 link pengganti wajib khusus Kelas XII (XII A, B, dan C)
+        const OVERRIDE_LINK_KELAS_XII = [
+            { kelas: 'xii_ab', subject: 'GEO', url: 'https://forms.gle/H4UYcbPhTmGcSTbx7' },
+            { kelas: 'xii_c',  subject: 'GEO', url: 'https://forms.gle/H4UYcbPhTmGcSTbx7' },
+            { kelas: 'xii_ab', subject: 'EKO', url: 'https://forms.gle/wU1uxDmbqTrHVHdG8' },
+            { kelas: 'xii_c',  subject: 'BIO', url: 'https://forms.gle/vJauGcy37HM9pezs5' },
+            { kelas: 'xii_c',  subject: 'BABP KATOLIK', url: 'https://forms.gle/wLQXg3przgX55gQo9' },
+            { kelas: 'xii_c',  subject: 'P.A.K (AGAMA KRISTEN)', url: 'https://forms.gle/1mQTpBBur6We3AWs8' },
+            { kelas: 'xii_ab', subject: 'SEJ', url: 'https://forms.gle/q38YrDhfsmrfY6tA8' },
+            { kelas: 'xii_c',  subject: 'SEJ', url: 'https://forms.gle/q38YrDhfsmrfY6tA8' },
+            { kelas: 'xii_ab', subject: 'MTK', url: 'https://forms.gle/kT86G4NH2e4bgU6SA' },
+            { kelas: 'xii_c',  subject: 'MTK', url: 'https://forms.gle/kT86G4NH2e4bgU6SA' },
+            { kelas: 'xii_c',  subject: 'FIS', url: 'https://forms.gle/aiunDWe32Jdtnksi7' },
+            { kelas: 'xii_ab', subject: 'MULOK', url: 'https://forms.gle/CRa4HbTg83LpXYU47' },
+            { kelas: 'xii_c',  subject: 'MULOK', url: 'https://forms.gle/CRa4HbTg83LpXYU47' },
+            { kelas: 'xii_ab', subject: 'PBAP', url: 'https://forms.gle/KUYTvWxcP65DwcjLA' },
+            { kelas: 'xii_c',  subject: 'PBAP', url: 'https://forms.gle/KUYTvWxcP65DwcjLA' },
+            { kelas: 'xii_ab', subject: 'PP', url: 'https://forms.gle/rF4M4Nn9MA8zhbnG8' },
+            { kelas: 'xii_c',  subject: 'PP', url: 'https://forms.gle/rF4M4Nn9MA8zhbnG8' },
+            { kelas: 'xii_ab', subject: 'INF', url: 'https://forms.gle/KFSTqyXAzEUdNAcp6' },
+            { kelas: 'xii_c',  subject: 'INF', url: 'https://forms.gle/KFSTqyXAzEUdNAcp6' },
+            { kelas: 'xii_ab', subject: 'PJOK', url: 'https://forms.gle/GftQE1r5N3gUWzts6' },
+            { kelas: 'xii_c',  subject: 'PJOK', url: 'https://forms.gle/GftQE1r5N3gUWzts6' },
+            { kelas: 'xii_ab', subject: 'SENI', url: 'https://forms.gle/bDPCNVNhCEeNPojF7' },
+            { kelas: 'xii_c',  subject: 'SENI', url: 'https://forms.gle/bDPCNVNhCEeNPojF7' }
+        ];
+
+        function applyOfficialClassXIIOverrides(list) {
+            if (!Array.isArray(list)) return list;
+            return list.map(item => {
+                const match = OVERRIDE_LINK_KELAS_XII.find(
+                    ov => ov.kelas === item.kelas &&
+                          ov.subject === (item.subject || '').trim().toUpperCase()
+                );
+                if (match) {
+                    return { ...item, url: match.url, active: true };
+                }
+                return item;
+            });
+        }
+
+        // Menyatukan dan menyinkronkan data dari Panitia (Cloud/Local) dengan struktur jadwal tanpa menimpa editan Panitia
+        function normalizeUjianItems(items) {
+            const baseItems = buildDefaultUjianData();
+            if (!Array.isArray(items) || items.length === 0) return applyOfficialClassXIIOverrides(baseItems);
+
+            const result = baseItems.map(def => ({ ...def }));
+            items.forEach(saved => {
+                if (!saved || !saved.kelas || !saved.subject) return;
+                const matchIdx = result.findIndex(
+                    it => it.kelas === saved.kelas &&
+                          it.subject.trim().toUpperCase() === saved.subject.trim().toUpperCase()
+                );
+                if (matchIdx !== -1) {
+                    result[matchIdx] = {
+                        ...result[matchIdx],
+                        id: saved.id || result[matchIdx].id,
+                        hari: saved.hari !== undefined ? String(saved.hari) : result[matchIdx].hari,
+                        waktu: saved.waktu || result[matchIdx].waktu,
+                        url: typeof saved.url === 'string' ? saved.url : result[matchIdx].url,
+                        active: typeof saved.active === 'boolean' ? saved.active : (saved.active === 'true' || saved.active === true)
+                    };
+                } else {
+                    result.push({
+                        id: saved.id || Date.now().toString() + Math.random().toString(36).slice(2, 6),
+                        kelas: saved.kelas,
+                        hari: String(saved.hari || '1'),
+                        waktu: saved.waktu || '',
+                        subject: saved.subject,
+                        url: typeof saved.url === 'string' ? saved.url : '',
+                        active: typeof saved.active === 'boolean' ? saved.active : (saved.active === 'true' || saved.active === true)
+                    });
+                }
+            });
+            return applyOfficialClassXIIOverrides(result);
+        }
+
+        // =========================================================================
+        // DATA RESMI JADWAL ASAS GANJIL 2026-2027 (SMA NEGERI 1 SALAM BABARIS)
+        // Sesuai tabel jadwal: Ruang 1–4 (Kelas X), Ruang 5–7 (Kelas XI), Ruang 8–10 (Kelas XII)
+        // =========================================================================
+        const ASAS_SCHEDULE_2026 = [
+            {
+                no: 1,
+                hariId: '1',
+                hari: 'Selasa, 01 Desember 2026',
+                sesi: [
+                    {
+                        waktu: '08.00 - 09.10',
+                        isBreak: false,
+                        ruang: ['B. INDO', 'B. INDO', 'B. INDO', 'B. INDO', 'B. INDO', 'B. INDO', 'B. INDO', 'B. INDO', 'B. INDO', 'B. INDO'],
+                        x: 'B. INDO',
+                        xi: 'B. INDO',
+                        xii: 'B. INDO'
+                    },
+                    { waktu: '09.10 - 09.30', isBreak: true, label: 'ISTIRAHAT' },
+                    {
+                        waktu: '09.30 - 10.40',
+                        isBreak: false,
+                        ruang: ['EKO', 'EKO', 'EKO', 'EKO', 'EKO', 'EKO', 'FIS', 'EKO', 'EKO', 'FIS'],
+                        x: 'EKO',
+                        xi: 'EKO (R5, R6) / FIS (R7)',
+                        xii: 'EKO (R8, R9) / FIS (R10)'
+                    },
+                    { waktu: '10.40 - 11.00', isBreak: true, label: 'ISTIRAHAT' },
+                    {
+                        waktu: '11.00 - 12.10',
+                        isBreak: false,
+                        ruang: ['PKWU', 'PKWU', 'PKWU', 'PKWU', 'PKWU', 'PKWU', 'PKWU', 'PKWU', 'PKWU', 'PKWU'],
+                        x: 'PKWU',
+                        xi: 'PKWU',
+                        xii: 'PKWU'
+                    }
+                ]
+            },
+            {
+                no: 2,
+                hariId: '2',
+                hari: 'Rabu, 02 Desember 2026',
+                sesi: [
+                    {
+                        waktu: '08.00 - 09.10',
+                        isBreak: false,
+                        ruang: ['BIO', 'BIO', 'BIO', 'BIO', 'SOS', 'SOS', 'BIO', 'SOS', 'SOS', 'BIO'],
+                        x: 'BIO',
+                        xi: 'SOS (R5, R6) / BIO (R7)',
+                        xii: 'SOS (R8, R9) / BIO (R10)'
+                    },
+                    { waktu: '09.10 - 09.30', isBreak: true, label: 'ISTIRAHAT' },
+                    {
+                        waktu: '09.30 - 10.40',
+                        isBreak: false,
+                        ruang: ['SEJ', 'SEJ', 'SEJ', 'SEJ', 'SEJ', 'SEJ', 'SEJ', 'SEJ', 'SEJ', 'SEJ'],
+                        x: 'SEJ',
+                        xi: 'SEJ',
+                        xii: 'SEJ'
+                    },
+                    { waktu: '10.40 - 11.00', isBreak: true, label: 'ISTIRAHAT' },
+                    {
+                        waktu: '11.00 - 12.10',
+                        isBreak: false,
+                        ruang: ['PBAP', 'PBAP', 'PBAP', 'PBAP', 'PBAP', 'PBAP', 'PBAP', 'PBAP', 'PBAP', 'PBAP'],
+                        x: 'PBAP',
+                        xi: 'PBAP',
+                        xii: 'PBAP'
+                    }
+                ]
+            },
+            {
+                no: 3,
+                hariId: '3',
+                hari: 'Kamis, 03 Desember 2026',
+                sesi: [
+                    {
+                        waktu: '08.00 - 09.10',
+                        isBreak: false,
+                        ruang: ['B. ING', 'B. ING', 'B. ING', 'B. ING', 'B. ING', 'B. ING', 'B. ING', 'B. ING', 'B. ING', 'B. ING'],
+                        x: 'B. ING',
+                        xi: 'B. ING',
+                        xii: 'B. ING'
+                    },
+                    { waktu: '09.10 - 09.30', isBreak: true, label: 'ISTIRAHAT' },
+                    {
+                        waktu: '09.30 - 10.40',
+                        isBreak: false,
+                        ruang: ['GEO', 'GEO', 'GEO', 'GEO', 'GEO', 'GEO', 'KIM', 'GEO', 'GEO', 'KIM'],
+                        x: 'GEO',
+                        xi: 'GEO (R5, R6) / KIM (R7)',
+                        xii: 'GEO (R8, R9) / KIM (R10)'
+                    },
+                    { waktu: '10.40 - 11.00', isBreak: true, label: 'ISTIRAHAT' },
+                    {
+                        waktu: '11.00 - 12.10',
+                        isBreak: false,
+                        ruang: ['MULOK', 'MULOK', 'MULOK', 'MULOK', 'MULOK', 'MULOK', 'MULOK', 'MULOK', 'MULOK', 'MULOK'],
+                        x: 'MULOK',
+                        xi: 'MULOK',
+                        xii: 'MULOK'
+                    }
+                ]
+            },
+            {
+                no: 4,
+                hariId: '4',
+                hari: "Jum'at, 04 Desember 2026",
+                sesi: [
+                    {
+                        waktu: '08.00 - 09.10',
+                        isBreak: false,
+                        ruang: ['MTK', 'MTK', 'MTK', 'MTK', 'MTK', 'MTK', 'MTK', 'MTK', 'MTK', 'MTK'],
+                        x: 'MTK',
+                        xi: 'MTK',
+                        xii: 'MTK'
+                    },
+                    { waktu: '09.10 - 09.40', isBreak: true, label: 'ISTIRAHAT' },
+                    {
+                        waktu: '09.40 - 10.50',
+                        isBreak: false,
+                        ruang: ['PP', 'PP', 'PP', 'PP', 'PP', 'PP', 'PP', 'PP', 'PP', 'PP'],
+                        x: 'PP',
+                        xi: 'PP',
+                        xii: 'PP'
+                    }
+                ]
+            },
+            {
+                no: 5,
+                hariId: '5',
+                hari: 'Senin, 07 Desember 2026',
+                sesi: [
+                    {
+                        waktu: '08.00 - 09.10',
+                        isBreak: false,
+                        ruang: ['KIM', 'KIM', 'KIM', 'KIM', 'SENI', 'SENI', 'SENI', 'SENI', 'SENI', 'SENI'],
+                        x: 'KIM',
+                        xi: 'SENI',
+                        xii: 'SENI'
+                    },
+                    { waktu: '09.10 - 09.30', isBreak: true, label: 'ISTIRAHAT' },
+                    {
+                        waktu: '09.30 - 10.40',
+                        isBreak: false,
+                        ruang: ['INF', 'INF', 'INF', 'INF', 'B.ARAB', 'B.ARAB', 'B.ARAB', 'INF', 'INF', 'INF'],
+                        x: 'INF',
+                        xi: 'B.ARAB',
+                        xii: 'INF'
+                    },
+                    { waktu: '10.40 - 11.00', isBreak: true, label: 'ISTIRAHAT' },
+                    {
+                        waktu: '11.00 - 12.10',
+                        isBreak: false,
+                        ruang: ['PJOK', 'PJOK', 'PJOK', 'PJOK', '', '', '', '', '', ''],
+                        x: 'PJOK',
+                        xi: '',
+                        xii: ''
+                    }
+                ]
+            },
+            {
+                no: 6,
+                hariId: '6',
+                hari: 'Selasa, 08 Desember 2026',
+                sesi: [
+                    {
+                        waktu: '08.00 - 09.10',
+                        isBreak: false,
+                        ruang: ['FIS', 'FIS', 'FIS', 'FIS', 'PJOK', 'PJOK', 'PJOK', 'PJOK', 'PJOK', 'PJOK'],
+                        x: 'FIS',
+                        xi: 'PJOK',
+                        xii: 'PJOK'
+                    },
+                    { waktu: '09.10 - 09.30', isBreak: true, label: 'ISTIRAHAT' },
+                    {
+                        waktu: '09.30 - 10.40',
+                        isBreak: false,
+                        ruang: ['SOS', 'SOS', 'SOS', 'SOS', 'SUSULAN', 'SUSULAN', 'SUSULAN', 'SUSULAN', 'SUSULAN', 'SUSULAN'],
+                        x: 'SOS',
+                        xi: 'SUSULAN',
+                        xii: 'SUSULAN'
+                    },
+                    { waktu: '10.40 - 11.00', isBreak: true, label: 'ISTIRAHAT' },
+                    {
+                        waktu: '11.00 - 12.10',
+                        isBreak: false,
+                        ruang: ['SUSULAN', 'SUSULAN', 'SUSULAN', 'SUSULAN', '', '', '', '', '', ''],
+                        x: 'SUSULAN',
+                        xi: '',
+                        xii: ''
+                    }
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // DATA PESERTA UJIAN (312 SISWA - RUANG 1 S.D. RUANG 10)
+        // Format per baris: [No, Nama, E-Mail]
+        // =========================================================================
+        const STUDENT_DIRECTORY_DATA = [
+            {
+                kelasId: 'x',
+                kelasLabel: 'Kelas X (Fase E) • Ruang 1–4',
+                badgeClass: 'bg-orange-200 text-gray-900',
+                rooms: [
+                    {
+                        ruang: 'Ruang 1',
+                        students: [
+                            [1, 'ADELIA NURMADHANI', 'adelia.nurmadhani48@sma.belajar.id'],
+                            [2, 'AMILA WALQOMAROH', 'amila.walqomaroh54@sma.belajar.id'],
+                            [3, 'ARYA MANGGALA PUTRA', 'arya.manggala155@sma.belajar.id'],
+                            [4, 'AULIA RAMADHANI', 'aulia.ramadhani6270@sma.belajar.id'],
+                            [5, 'DELIA PRATIWI', 'delia.pratiwi127@sma.belajar.id'],
+                            [6, 'DILA APRILIANI', 'dila.apriliani27@sma.belajar.id'],
+                            [7, 'FADLY NUGROHO', 'fadly.nugroho28@sma.belajar.id'],
+                            [8, 'FATIMAH AZZAHRA', 'fatimah.azzahra18539@sma.belajar.id'],
+                            [9, 'LUNA AMELYANI', 'luna.amelyani48@sma.belajar.id'],
+                            [10, 'M. MARTIN RUSDIAN B. A', 'm.martin160@sma.belajar.id'],
+                            [11, 'MAYDA ANGGRAENIE SAPUTRI', 'mayda.anggraenie9@sma.belajar.id'],
+                            [12, 'MUHAMMAD AFLAH BAIHAQI', 'muhammad.aflah1391@sma.belajar.id'],
+                            [13, 'MUHAMMAD AMIN', 'muhammad.amin52519@sma.belajar.id'],
+                            [14, 'MUHAMMAD IFRIYADI', 'muhammad.ifriyadi43@sma.belajar.id'],
+                            [15, 'MUHAMMAD IRVAN SAPUTRA', 'muhammad.irvan1783@sma.belajar.id'],
+                            [16, 'MUHAMMAD RAMADHANI', 'muhammad.ramadhani5325@sma.belajar.id'],
+                            [17, 'MUHAMMAD RENDY IRWANSYAH', 'muhammad.rendy31324@sma.belajar.id'],
+                            [18, "MUHAMMAD SYA'DILAH", 'muhammad.sya114@sma.belajar.id'],
+                            [19, 'NATASYA ANGRAENI', 'natasya.angraeni49@sma.belajar.id'],
+                            [20, 'NAZRIL ILHAM', 'nazril.ilham5841@sma.belajar.id'],
+                            [21, 'NOVA ZASKIA PUTRI', 'nova.zaskia44@sma.belajar.id'],
+                            [22, 'OKTAVIA NUR MAHARANI', 'oktavia.nur1390@sma.belajar.id'],
+                            [23, 'RADIFA FAUZIA ZAHRANI', 'radifa.fauzia75@sma.belajar.id'],
+                            [24, 'RAVIKA HASANAH', 'ravika.hasanah41@sma.belajar.id'],
+                            [25, 'RISMA DWI ARIYANTI', 'risma.dwi14886@sma.belajar.id'],
+                            [26, 'RIZKY DARMA PUTRA', 'rizky.darma425@sma.belajar.id'],
+                            [27, 'SITI NURMAULIDA', 'siti.nurmaulida185@sma.belajar.id'],
+                            [28, 'YESSI NOR MAULIDA', 'yessi.nor15@sma.belajar.id'],
+                            [29, 'YUSUF AINI', 'yusuf.aini50@sma.belajar.id'],
+                            [30, 'ZULFA AULIA MAHARANI', 'zulfa.aulia7446@sma.belajar.id'],
+                            [31, 'ZUMROTTUL ADELIA PUTRI', 'zumrottul.adelia1@sma.belajar.id']
+                        ]
+                    },
+                    {
+                        ruang: 'Ruang 2',
+                        students: [
+                            [32, 'AHMAD CAHYA ADI PUTRA', 'ahmad.cahya106@sma.belajar.id'],
+                            [33, 'AHMAD CANDRA AGUS SAPUTRA', 'ahmad.candra268@sma.belajar.id'],
+                            [34, 'ASYFA NADILLA PUTRI', 'asyfa.nadilla18@sma.belajar.id'],
+                            [35, 'AYUBY FADHILLAH ASADHIL ALAM', 'ayuby.fadhillah20@sma.belajar.id'],
+                            [36, 'BUNGA CINTA LESTARI', 'bunga.cinta2067@sma.belajar.id'],
+                            [37, 'EKA WAHYU CAHYA AZAHRA PUTRI', 'eka.wahyu1021@sma.belajar.id'],
+                            [38, 'FANZHA SULISTIA', 'fanzha.sulistia36@sma.belajar.id'],
+                            [39, 'FARES WISESA RANORO', 'fares.wisesa40@sma.belajar.id'],
+                            [40, 'HELMA DESWITA AZAHRA', 'helma.deswita29@sma.belajar.id'],
+                            [41, 'MARIATUL KIBTIAH', 'mariatul.kibtiah51@sma.belajar.id'],
+                            [42, 'MUHAMMAD ARYA', 'muhammad.arya19876@sma.belajar.id'],
+                            [43, 'MUHAMMAD ASAD', 'muhammad.asad4713@sma.belajar.id'],
+                            [44, 'MUHAMMAD ILHAM SETIAWAN', 'muhammad.ilham66810@sma.belajar.id'],
+                            [45, 'MUHAMMAD KHOIRUL HADI', 'muhammad.khoirul18583@sma.belajar.id'],
+                            [46, 'MUHAMMAD REHAN', 'muhammad.rehan12725@sma.belajar.id'],
+                            [47, 'MUHAMMAD RIDUAN', 'muhammad.riduan3237@sma.belajar.id'],
+                            [48, 'MUHAMMAD WAHYUNI', 'muhammad.wahyuni231@sma.belajar.id'],
+                            [49, 'NAFI DWI ARIYANI', 'nafi.dwi48@sma.belajar.id'],
+                            [50, 'NAURA NUR ASYIFA', 'naura.nur23426@sma.belajar.id'],
+                            [51, 'NAZWATUL ASLAMIAH', 'nazwatul.aslamiah96@sma.belajar.id'],
+                            [52, 'NOR HIDAYAH', 'nor.hidayah708@sma.belajar.id'],
+                            [53, 'NUR AISSYAHLA', 'nur.aissyahla85@sma.belajar.id'],
+                            [54, 'RAHMA WATI', 'rahma.wati17811@sma.belajar.id'],
+                            [55, 'RHEZA DWI CAHYO', 'rheza.dwi114@sma.belajar.id'],
+                            [56, 'RITA WULANDARI', 'rita.wulandari62@sma.belajar.id'],
+                            [57, 'RUSWANDI', 'ruswandi.164@sma.belajar.id'],
+                            [58, 'SAFA MAULINA PUTRI', 'safa.maulina87@sma.belajar.id'],
+                            [59, 'SITI OLIVIA', 'siti.olivia1487@sma.belajar.id'],
+                            [60, 'TAUFIK RE NOVANKA NUR AZIZ', 'taufik.re42@sma.belajar.id'],
+                            [61, 'VINA MAYASARI', 'vina.mayasari39@sma.belajar.id'],
+                            [62, 'WULAN YUANITA', 'wulan.yuanita13@sma.belajar.id']
+                        ]
+                    },
+                    {
+                        ruang: 'Ruang 3',
+                        students: [
+                            [63, 'ALAM SYAH ALLI IBRAHIM', 'alam.syah326@sma.belajar.id'],
+                            [64, 'ANA MARIANA', 'ana.mariana119@sma.belajar.id'],
+                            [65, 'ASYFA PUTRI DWI ISVERIADI', 'asyfa.putri6924@sma.belajar.id'],
+                            [66, 'BAYU RAMADANI', 'bayu.ramadani296@sma.belajar.id'],
+                            [67, 'CLAUDIA TARADIFA', 'claudia.taradifa17@sma.belajar.id'],
+                            [68, 'ERNA NUR KHASANAH', 'erna.nur134@sma.belajar.id'],
+                            [69, 'FATIMAH', 'fatimah.48520@sma.belajar.id'],
+                            [70, 'LESTARI ALYA JANAH', 'lestari.alya38@sma.belajar.id'],
+                            [71, 'M. KEVIN RUSDINATA', 'm.kevin2296@sma.belajar.id'],
+                            [72, 'MAYSARAH', 'maysarah.4696@sma.belajar.id'],
+                            [73, 'MISWATI', 'miswati.104@sma.belajar.id'],
+                            [74, 'MUHAMAD NUR ALIF SAPUTRA', 'muhamad.nur116464@sma.belajar.id'],
+                            [75, 'MUHAMMAD FARID IDZHAR ILHAM', 'muhammad.farid130445@sma.belajar.id'],
+                            [76, 'MUHAMMAD JAKARIA', 'muhammad.jakaria1122@sma.belajar.id'],
+                            [77, 'MUHAMMAD LUTFI NAWAR', 'muhammad.lutfi15341@sma.belajar.id'],
+                            [78, 'MUHAMMAD RAHMAN SAPUTRA', 'muhammad.rahman3676@sma.belajar.id'],
+                            [79, 'MUHAMMAD RIDWAN', 'muhammad.ridwan217721@sma.belajar.id'],
+                            [80, 'MUHAMMAD RIZKY RAMADHANI', 'muhammad.rizky689612@sma.belajar.id'],
+                            [81, 'MUHAMMAD SHOFWAN AKBARI', 'muhammad.shofwan3910@sma.belajar.id'],
+                            [82, 'MUHAMMAD ZAINI FADILAH', 'muhammad.zaini10617@sma.belajar.id'],
+                            [83, 'NAZWA', 'nazwa.23139@sma.belajar.id'],
+                            [84, 'NOVITA SRIYANI', 'novita.sriyani35@sma.belajar.id'],
+                            [85, 'NURHASANAH', 'nurhasanah.3840@sma.belajar.id'],
+                            [86, "RAIHANA'I", 'raihanai.31@sma.belajar.id'],
+                            [87, 'SAHID EFENDI', 'sahid.efendi88@sma.belajar.id'],
+                            [88, 'SEPTIYANA SAPUTRI', 'septiyana.saputri64@sma.belajar.id'],
+                            [89, 'SITI NORLATIPAH', 'siti.norlatipah17@sma.belajar.id'],
+                            [90, 'VERA FALENTINA PUTRI', 'vera.falentina29@sma.belajar.id'],
+                            [91, 'XRIMAH', 'xrimah.39@sma.belajar.id']
+                        ]
+                    },
+                    {
+                        ruang: 'Ruang 4',
+                        students: [
+                            [92, 'AHMAD RAFKA ADITYA', 'ahmad.rafka3510@sma.belajar.id'],
+                            [93, 'AKHMAD ANNAIM', 'akhmad.annaim24@sma.belajar.id'],
+                            [94, 'ANA AYATHUL HUSNA', 'ana.ayathul7@sma.belajar.id'],
+                            [95, 'ANDIKA NUR MAULANA', 'andika.nur1361@sma.belajar.id'],
+                            [96, 'ANISA AULIYA NURAZIZAH', 'auliaazizah1922@gmail.com'],
+                            [97, 'ATIKA SRI AMELLIA', 'atika.sri104@sma.belajar.id'],
+                            [98, 'DIANA SARI', 'diana.sari485@sma.belajar.id'],
+                            [99, 'DWI HERMAWATI', 'dwi.hermawati50@sma.belajar.id'],
+                            [100, 'FADIL ALFARISKY', 'fadil.alfarisky15@sma.belajar.id'],
+                            [101, 'LAILA ANGGRAINI', 'laila.anggraini754@sma.belajar.id'],
+                            [102, 'LAILA RAMADHANIA', 'laila.ramadhania40@sma.belajar.id'],
+                            [103, 'LISWATI HAPSAH', 'liswati.hapsah8@sma.belajar.id'],
+                            [104, 'M. RAFI ADRYAN', 'm.rafi46999@sma.belajar.id'],
+                            [105, 'M. SATRIO PRATAMA', 'm.satrio514@sma.belajar.id'],
+                            [106, 'MUHAMMAD AINUL RAFA SETIAWAN', 'muhammad.ainul2298@sma.belajar.id'],
+                            [107, 'MUHAMMAD EDWIN SAPUTRA', 'muhammad.edwin636@sma.belajar.id'],
+                            [108, 'MUHAMMAD HASAN WIRAYUDA', 'muhammad.hasan12574@sma.belajar.id'],
+                            [109, 'MUHAMMAD ILHAM HIDAYAT', 'muhammad.ilham66758@sma.belajar.id'],
+                            [110, 'MUHAMMAD RADI', 'muhammad.radi417@sma.belajar.id'],
+                            [111, "MUHAMMAD RAFI'I", 'muhammad.rafii2459@sma.belajar.id'],
+                            [112, 'MUHAMMAD RIZKI', 'muhammad.rizki81020@sma.belajar.id'],
+                            [113, 'NASHALU RAHMA', 'nashalu.rahma14@sma.belajar.id'],
+                            [114, 'NIA SILVI RAMADANI', 'nia.silvi38@sma.belajar.id'],
+                            [115, 'NOR KHASANAH', 'nor.khasanah18@sma.belajar.id'],
+                            [116, 'NOR SYIFA AZZAHRA', 'nor.syifa1670@sma.belajar.id'],
+                            [117, 'RABIATUL ADAUWIYAH', 'rabiatul.adauwiyah249@sma.belajar.id'],
+                            [118, 'SITI HUSNA', 'siti.husna1626@sma.belajar.id'],
+                            [119, 'SULAIMANSYAH', 'sulaimansyah.107@sma.belajar.id'],
+                            [120, 'TIARA DEWI RISWANDA', 'tiara.dewi1046@sma.belajar.id'],
+                            [121, 'YUDIYANUR', 'yudiyanur.63@sma.belajar.id'],
+                            [122, 'ZAHROTUL AFFIFAH', 'zahrotul.affifah26@sma.belajar.id']
+                        ]
+                    }
+                ]
+            },
+            {
+                kelasId: 'xi',
+                kelasLabel: 'Kelas XI (Fase F) • Ruang 5–7',
+                badgeClass: 'bg-yellow-200 text-gray-900',
+                rooms: [
+                    {
+                        ruang: 'Ruang 5',
+                        students: [
+                            [123, 'AHMAD SABANI', 'ahmad.sabani445@sma.belajar.id'],
+                            [124, 'AHMAD SOFIE', 'ahmad.sofie95@sma.belajar.id'],
+                            [125, 'AKBAR KRISTIAN', 'akbar.kristian64@sma.belajar.id'],
+                            [126, 'ANDIKA PRATAMA', 'andika.pratama17827@sma.belajar.id'],
+                            [127, 'ARIFIN', 'arifin.1943@sma.belajar.id'],
+                            [128, 'AULIA MAULINA', 'aulia.maulina64@sma.belajar.id'],
+                            [129, 'DHITO ELGA PRATAMA', 'dhito.elga13@sma.belajar.id'],
+                            [130, 'DIMAS SAUQI SAPUTRA', 'dimas.sauqi32@sma.belajar.id'],
+                            [131, 'EKA FEBRIANI', 'eka.febriani112@sma.belajar.id'],
+                            [132, 'HARIANI', 'hariani.3651@sma.belajar.id'],
+                            [133, 'ILHAM BARA BINTANG', 'ilham.bara45@sma.belajar.id'],
+                            [134, 'ILHAM RAMADHAN EKA PRATAMA', 'ilham.ramadhan23342@sma.belajar.id'],
+                            [135, 'M. RIDWAN', 'm.ridwan3887@sma.belajar.id'],
+                            [136, 'MARCELA ADISTYA RIDO RAY SAPUTRA', 'marcela.adistya21@sma.belajar.id'],
+                            [137, 'MELYNDA JULIASALMA', 'melynda.juliasalma25@sma.belajar.id'],
+                            [138, 'MUHAMMAD ALI IIMRON', 'muhammad.ali258993@sma.belajar.id'],
+                            [139, 'MUHAMMAD ARIFIN BADALI', 'muhammad.arifin69285@sma.belajar.id'],
+                            [140, 'MUHAMMAD ERWIN ALHAFIYANTAMA', 'muhammad.erwin7330@sma.belajar.id'],
+                            [141, 'MUHAMMAD FAUZAN', 'muhammad.fauzan227399@sma.belajar.id'],
+                            [142, 'MUHAMMAD GILANG SAPUTRA', 'muhammad.gilang99144@sma.belajar.id'],
+                            [143, 'MUHAMMAD MADANI', 'muhammad.madani264@sma.belajar.id'],
+                            [144, 'MUHAMMAD NAFIS', 'muhammad.nafis40792@sma.belajar.id'],
+                            [145, 'MUHAMMAD RAMADHAN', 'muhammad.ramadhan12773@sma.belajar.id'],
+                            [146, 'MUHAMMAD RIZKI HENDRI KURNIA', 'muhammad.rizki81038@sma.belajar.id'],
+                            [147, 'MUHAMMAD RIZKY', 'muhammad.rizky7460@sma.belajar.id'],
+                            [148, 'NAZLA KHOIRUNNISA', 'nazla.khoirunnisa197@sma.belajar.id'],
+                            [149, 'RATNA', 'ratna.1866@sma.belajar.id'],
+                            [150, 'RESMA NIAH', 'resma.niah9@sma.belajar.id'],
+                            [151, 'SAFA LINITA PUTERI', 'safa.lenita41@sma.belajar.id'],
+                            [152, 'SELVIA', 'selvia.2725@sma.belajar.id'],
+                            [153, 'UMI HUSNA', 'umi.husna107@sma.belajar.id'],
+                            [154, 'VAHREZA NOVAN PRADANA', 'vahreza.novan23@sma.belajar.id']
+                        ]
+                    },
+                    {
+                        ruang: 'Ruang 6',
+                        students: [
+                            [155, 'AGUNG ANSHORI SOLEH', 'agung.anshori57@sma.belajar.id'],
+                            [156, 'AHMAD BRIAN REVANO', 'ahmad.brian1278@sma.belajar.id'],
+                            [157, 'AHMAD TAUFIK SANJAYA', 'ahmad.taufik1469@sma.belajar.id'],
+                            [158, 'AIRA RAMADHANI', 'aira.ramadhani710@sma.belajar.id'],
+                            [159, 'AKHMAD ZAYDI', 'akhmad.zaydi7@sma.belajar.id'],
+                            [160, 'ASNAWI', 'asnawi.89@sma.belajar.id'],
+                            [161, 'HAFIZ SYAHID ARRAHMAN', 'hafiz.syahid48@sma.belajar.id'],
+                            [162, 'HELNA AMANDA', 'helna.amanda6@sma.belajar.id'],
+                            [163, 'IFANDER ALMADANI', 'ifander.almadani29@sma.belajar.id'],
+                            [164, 'JULIANI PUSPITASARI', 'juliani.puspitasari37@sma.belajar.id'],
+                            [165, 'KARINA FAUZIA', 'karina.fauzia26@sma.belajar.id'],
+                            [166, 'KHAIRUL NISA', 'khairul.nisa282@sma.belajar.id'],
+                            [167, 'M. NANANG BASTIAN SYAH', 'm.nanang910@sma.belajar.id'],
+                            [168, 'M. THOPAN FAHRIANNOOR', 'm.thopan33@sma.belajar.id'],
+                            [169, 'MUHAMMAD DZAKI MUBAROK', 'muhammad.dzaki73167@sma.belajar.id'],
+                            [170, 'MUHAMMAD JULPI', 'muhammad.julpi34@sma.belajar.id'],
+                            [171, 'MUHAMMAD RISKI', 'muhammad.riski15993@sma.belajar.id'],
+                            [172, 'MUHAMMAD RIZKI AULIYA', 'm.rizky17655@sma.belajar.id'],
+                            [173, 'MUHAMMAD ROBBY DHIKAPRATAMA', 'muhammad.robby12589@sma.belajar.id'],
+                            [174, 'MUHAMMAD SYAIFULLAH GAES', 'muhammad.syaifullah4973@sma.belajar.id'],
+                            [175, 'MUNA NABILA PUTRI', 'muna.nabila178@sma.belajar.id'],
+                            [176, "NI'MATUWARRAHMAH", 'ni.matuwarrahmah24@sma.belajar.id'],
+                            [177, 'NURMAULIDA KAMILA', 'nurmaulida.kamila25@sma.belajar.id'],
+                            [178, 'NURUL MUNA', 'nurul.muna43@sma.belajar.id'],
+                            [179, 'RAHMAT DWI HARIANTO', 'rahmat.dwi918@sma.belajar.id'],
+                            [180, 'RANI SYAHIRA RAHMAWATI', 'rani.syahira2@sma.belajar.id'],
+                            [181, 'RIANI', 'riani.1182@sma.belajar.id'],
+                            [182, "SHERLY OKTABRIA QUR'ANA", 'sherly.oktabria1@sma.belajar.id'],
+                            [183, 'SITI FATIMAHTUN ZAHRA', 'siti.fatimahtun80@sma.belajar.id'],
+                            [184, 'SITI RODIYAH', 'siti.rodiyah547@sma.belajar.id']
+                        ]
+                    },
+                    {
+                        ruang: 'Ruang 7',
+                        students: [
+                            [185, 'AIRICA VEBIANI', 'airica.vebiani5@sma.belajar.id'],
+                            [186, 'ALIFA SALSABILA', 'alifa.salsabila712@sma.belajar.id'],
+                            [187, 'Bagus Dwi Pratomo', 'bagus.dwi25129@sma.belajar.id'],
+                            [188, 'CANTIKA THIFA QURNANIA', 'cantika.thifa34@sma.belajar.id'],
+                            [189, 'DIKA JULIA PRATIWI', 'dika.julia21@sma.belajar.id'],
+                            [190, 'DINDA KURNIA RAMADHANI', 'dinda.kurnia498@sma.belajar.id'],
+                            [191, 'FATIMAH TULJAHRAH', 'fatimah.tuljahrah27@sma.belajar.id'],
+                            [192, 'HARI MUKTI AKBAR RANORO', 'hari.mukti262@sma.belajar.id'],
+                            [193, 'HUMAYRA RIZQIA AMELIA', 'humayra.rizqia56@sma.belajar.id'],
+                            [194, 'JELITA RIZKIA', 'jelita.rizkia4@sma.belajar.id'],
+                            [195, 'JENI MULYANI', 'jeni.mulyani63@sma.belajar.id'],
+                            [196, 'JUWITA NUR HIKMAH', 'juwita.nur3406@sma.belajar.id'],
+                            [197, 'LUTFIAH ANDANI NISA', 'lutfiah.andani9@sma.belajar.id'],
+                            [198, 'M. NORIRFANSYAH', 'm.norirfansyah34@sma.belajar.id'],
+                            [199, 'MEYLIA NOOR RAHMA', 'meylia.noor38@sma.belajar.id'],
+                            [200, 'MISWATUN HASANAH', 'miswatun.hasanah14@sma.belajar.id'],
+                            [201, 'MOZA ALIA ZAHRA', 'moza.alia20@sma.belajar.id'],
+                            [202, 'MUHAMMAD ABDUSSYUKUR', 'muhammad.abdussyukur102@sma.belajar.id'],
+                            [203, 'Muhammad Galih Rahman', 'ahmad.baihaki1174@sma.belajar.id'],
+                            [204, 'Muhammad Nor Hidayat', 'muhammad.nor20301@sma.belajar.id'],
+                            [205, 'MUHAMMAD SYAHRIL ILHAM', 'muhammad.syahril31201@sma.belajar.id'],
+                            [206, 'MUTHIA SARI', 'muthia.sari302@sma.belajar.id'],
+                            [207, 'NOR AULIA PUTRI', 'nor.aulia713@sma.belajar.id'],
+                            [208, 'NOR FIEKA WIDYA KHUMAIRA', 'rehana.maya16@sma.belajar.id'],
+                            [209, 'NUR SAFAAH', 'nur.safaah39@sma.belajar.id'],
+                            [210, 'NURINA FITRIA FALIHAH', 'nurina.fitria7@sma.belajar.id'],
+                            [211, 'NURUL AZKIA MAULIDA', 'nurul.azkia11872@sma.belajar.id'],
+                            [212, 'RESKI RAMADANI', 'reski.ramadani1633@sma.belajar.id'],
+                            [213, 'RIANI AMELIA', 'riani.amelia368@sma.belajar.id'],
+                            [214, 'RISTA NURDIANA', 'ristanur.diana27@sma.belajar.id'],
+                            [215, 'SAFA NURUL SALAMAH', 'safa.nurul82@sma.belajar.id'],
+                            [216, 'SINTA OKTAVIA', 'sinta.oktavia283@sma.belajar.id'],
+                            [217, 'SITI AISYAH', 'siti.aisyah46198@sma.belajar.id'],
+                            [218, 'SYAFA AULIA', 'syafa.aulia13622@sma.belajar.id']
+                        ]
+                    }
+                ]
+            },
+            {
+                kelasId: 'xii',
+                kelasLabel: 'Kelas XII (Fase F) • Ruang 8–10',
+                badgeClass: 'bg-blue-200 text-gray-900',
+                rooms: [
+                    {
+                        ruang: 'Ruang 8',
+                        students: [
+                            [219, 'AHMAD FAERUSQI GALLA', 'ahmad.faerusqi39@sma.belajar.id'],
+                            [220, 'AHMAD RAHADI', 'ahmad.rahadi48@sma.belajar.id'],
+                            [221, 'ANANDA ADELIA PUTRI', 'ananda.adelia140@sma.belajar.id'],
+                            [222, 'AULIA ZAHRATUL SILFA', 'aulia.zahratul147@sma.belajar.id'],
+                            [223, 'HARDIANSYAH', 'hardiansyah.11635@sma.belajar.id'],
+                            [224, 'INE SETIA FANI', 'ine.setia37@sma.belajar.id'],
+                            [225, 'JELITA', 'jelita.2450@sma.belajar.id'],
+                            [226, 'M. ALFIAN ZAEN', 'm.alfian12334@sma.belajar.id'],
+                            [227, 'M. RIZKI HIDAYAT', 'm.rizki122617@sma.belajar.id'],
+                            [228, 'M.RIFANSYAH', 'm.rifansyah2@sma.belajar.id'],
+                            [229, 'MAHDA PUTRI', 'mahda.putri38@sma.belajar.id'],
+                            [230, 'MUHAMAD NAZRIL ILHAM', 'muhamad.nazril27535@sma.belajar.id'],
+                            [231, 'MUHAMMAD ALFIANUR', 'muhammad.alfianur444@sma.belajar.id'],
+                            [232, 'MUHAMMAD AMIR ZAKKI', 'muhammad.amir14949@sma.belajar.id'],
+                            [233, 'MUHAMMAD BUDI EFENDI', 'muhammad.budi872@sma.belajar.id'],
+                            [234, 'MUHAMMAD FAHRIZA', 'muhammad.fahriza899@sma.belajar.id'],
+                            [235, 'MUHAMMAD HENDIKA', 'muhammad.hendika54@sma.belajar.id'],
+                            [236, 'MUHAMMAD RIZKAN FIRDAUS', 'muhammad.rizkan2455@sma.belajar.id'],
+                            [237, 'NINDI LAILI KHIKMAWATI', 'nindi.laili3@sma.belajar.id'],
+                            [238, 'NOOR NAZIHA', 'noor.naziha28@sma.belajar.id'],
+                            [239, "NOR SA'DAH", 'norsadah.77@sma.belajar.id'],
+                            [240, 'NORHIDAYAH', 'norhidayah.3555@sma.belajar.id'],
+                            [241, 'NOVITASARI', 'nofita.sari602@sma.belajar.id'],
+                            [242, 'PRASETYO SEDYANTO', 'prasetyo.sedyanto16@sma.belajar.id'],
+                            [243, 'RAHMADIANI AULIA', 'rahma.diani105@sma.belajar.id'],
+                            [244, 'RIFKY HAFIZH RAMADHAN', 'rifky.hafizh171@sma.belajar.id'],
+                            [245, 'RISMA NUR ANISA', 'risma.nur19547@sma.belajar.id'],
+                            [246, 'SITI RAUDAH', 'siti.raudah1069@sma.belajar.id'],
+                            [247, 'SITI ULFAH MAHPUJAH', 'siti.ulfah761@sma.belajar.id'],
+                            [248, 'TORIKUL KHAQQIM', 'torikul.khaqqim8@sma.belajar.id']
+                        ]
+                    },
+                    {
+                        ruang: 'Ruang 9',
+                        students: [
+                            [249, 'AHMAD FAUZAN', 'ahmad.fauzan103409@sma.belajar.id'],
+                            [250, 'AHMAD MAULANA', 'ahmad.maulana18686@sma.belajar.id'],
+                            [251, "DAVID SILVA ASHYARI'E SETIAWAN", 'david.silva1336@sma.belajar.id'],
+                            [252, 'DWI AYU LESTARI', 'dwi.ayu3816@sma.belajar.id'],
+                            [253, 'GILANG RAMADANI', 'gilang.ramadani662@sma.belajar.id'],
+                            [254, 'HAPI BADALI', 'hapi.badali2@sma.belajar.id'],
+                            [255, 'HASNAN', 'hasnan.172@sma.belajar.id'],
+                            [256, 'IRHAM BIKALDO', 'irham.bikaldo46@sma.belajar.id'],
+                            [257, 'LAILA ROMADHONA HIDAYATUL HIKMAH', 'laila.romadhona34@sma.belajar.id'],
+                            [258, 'M. ABDUL AZIS', 'm.abdul6519@sma.belajar.id'],
+                            [259, 'M. FADILLAH', 'm.fadillah778@sma.belajar.id'],
+                            [260, 'MUHAMMAD ABI FEBRI ANGGARA', 'muhammad.abi4694@sma.belajar.id'],
+                            [261, 'MUHAMMAD FADLI ROBBI', 'muhammad.fadli18894@sma.belajar.id'],
+                            [262, 'MUHAMMAD HASBI', 'muhammad.hasbi39744@sma.belajar.id'],
+                            [263, 'MUHAMMAD JAINI', 'muhammad.jaini2627@sma.belajar.id'],
+                            [264, 'MUHAMMAD RIDWAN TRI HABIBI', 'muhammad.ridwan28734@sma.belajar.id'],
+                            [265, 'MUHAMMAD RUSDI', 'muhammad.rusdi3591@sma.belajar.id'],
+                            [266, 'MUHAMMAD SURYA ARIFIN', 'muhammad.surya27842@sma.belajar.id'],
+                            [267, 'MUHAMMAD SURYA SIDDIQ', 'muhammad.surya5463@sma.belajar.id'],
+                            [268, 'NABILA ASYIFA', 'nabila.asyifa3705@sma.belajar.id'],
+                            [269, 'NETA SEPTIANA ZULLFA', 'neta.septiana5@sma.belajar.id'],
+                            [270, 'NINDI NOVIYANTI', 'nindi.noviyanti50@sma.belajar.id'],
+                            [271, 'NORHIDAYAH', 'norhidayah.3576@sma.belajar.id'],
+                            [272, 'PUTRI DEWI YULIANI', 'putri.dewi2761@sma.belajar.id'],
+                            [273, 'RAHMATUL FITRI AWALIYAH', 'rahmatul.fitri43@sma.belajar.id'],
+                            [274, 'RAMADANI', 'ramadani.7477@sma.belajar.id'],
+                            [275, 'RUSDIANA ADELLA LESTARI', 'rusdiana.adella7@sma.belajar.id'],
+                            [276, 'SITI AISYAH', 'siti.aisah78577@sma.belajar.id'],
+                            [277, 'SITI TIARA SAFITRI', 'siti.tiara418@sma.belajar.id'],
+                            [278, 'SRI HAYATI FADHILLAH', 'sri.hayati891@sma.belajar.id'],
+                            [279, 'WIDIYA NOOR SAFITRI', 'widiya.noor33@sma.belajar.id']
+                        ]
+                    },
+                    {
+                        ruang: 'Ruang 10',
+                        students: [
+                            [280, 'ABDI MUIS MAULIDAN', 'abdi.muis40@sma.belajar.id'],
+                            [281, 'AHMAD ALIF FAUZAN', 'ahmad.alif3798@sma.belajar.id'],
+                            [282, 'AHMAD ZAILANI', 'ahmad.zaelani3519@sma.belajar.id'],
+                            [283, 'ANTUNG MUHAMMAD NASEH', 'antung.muhammad798@sma.belajar.id'],
+                            [284, 'BAGUS ADI RANGGA', 'bagus.adi1284@sma.belajar.id'],
+                            [285, 'BILQIS AULIA RAHMADANI', 'bilqis.aulia12268@sma.belajar.id'],
+                            [286, 'CANTYKA JULYA PUTRIONE', 'cantyka.julya24@sma.belajar.id'],
+                            [287, 'FARREL REZKY ISFARIANSYAH', 'farrel.rezky56@sma.belajar.id'],
+                            [288, 'FELICHA OKTA MARIA', 'felicha.okta2@sma.belajar.id'],
+                            [289, 'GHAITSA AHMAD AL IHSANI', 'ghaitsa.ahmad30@sma.belajar.id'],
+                            [290, 'HELDA HUMAIRA', 'helda.humaira16@sma.belajar.id'],
+                            [291, 'ISTIKOMAH', 'istikomah.945@sma.belajar.id'],
+                            [292, 'KARUNIA NOVIKA SARI', 'karunia.novika49@sma.belajar.id'],
+                            [293, 'KUROTUL AKYUN', 'kurotul.akyun35@sma.belajar.id'],
+                            [294, 'LIA', 'lia.1026@sma.belajar.id'],
+                            [295, 'M. HATTA DWI ADIYAKSA', 'm.hatta79@sma.belajar.id'],
+                            [296, 'MANOHARA ADELIA PUTRI', 'adeliaputrisinar@gmail.com'],
+                            [297, 'MILA ANGGRAINI', 'mila.anggraini541@sma.belajar.id'],
+                            [298, 'MUHAMMAD FIKRI AMALI', 'muhammad.fikri33820@sma.belajar.id'],
+                            [299, 'MUHAMMAD MULHAM', 'muhammad.mulham96@sma.belajar.id'],
+                            [300, 'MUHAMMAD NABIL', 'muhammad.nabil37884@sma.belajar.id'],
+                            [301, 'MUHAMMAD RIFKIYANI', 'muhammad.rifkiyani25@sma.belajar.id'],
+                            [302, 'MUHAMMAD RIKY', 'muhammad.riky654@sma.belajar.id'],
+                            [303, 'MUSLIMAH', 'muslimah.22524@sma.belajar.id'],
+                            [304, 'NINDI MAHENRA RIZKY', 'nindi.mahenra23@sma.belajar.id'],
+                            [305, 'PUTRI DAMAYANTI', 'putri.damayanti3551@sma.belajar.id'],
+                            [306, 'QUSYAYRI', 'qusyayri.35@sma.belajar.id'],
+                            [307, 'RAHMAWATI FEBRIANI', 'rahmawati.febriani25@sma.belajar.id'],
+                            [308, 'SARAH AULIA', 'sarah.aulia14501@sma.belajar.id'],
+                            [309, 'SITI NORHALIFAH', 'siti.norhalifah67@sma.belajar.id'],
+                            [310, 'SYAHNITA RISMA ANGRAINI', 'syahnita.risma45@sma.belajar.id'],
+                            [311, 'TALITHA ARIQAH', 'talitha.ariqah63@sma.belajar.id'],
+                            [312, 'VIKA DEWI AULIA', 'vika.dewi102@sma.belajar.id']
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // Hitung total seluruh siswa untuk dashboard admin
+        function populateStudentLoginSuggestions() {
+            let totalCount = 0;
+            STUDENT_DIRECTORY_DATA.forEach(group => {
+                group.rooms.forEach(room => {
+                    totalCount += room.students.length;
+                });
+            });
+            const totalEl = document.getElementById('adminTotalSiswa');
+            if (totalEl) totalEl.innerText = `${totalCount} Siswa`;
+        }
+
+        // Render tab Daftar Nama Siswa (dikelompokkan per Kelas & Ruang + filter pencarian)
+        function renderStudentDirectory(searchQuery = '') {
+            const container = document.getElementById('studentDirectoryContainer');
+            if (!container) return;
+
+            const q = searchQuery.trim().toLowerCase();
+            let html = '';
+            let totalMatches = 0;
+
+            STUDENT_DIRECTORY_DATA.forEach(group => {
+                let groupRoomsHTML = '';
+                let groupCount = 0;
+
+                group.rooms.forEach(room => {
+                    const filtered = room.students.filter(s => {
+                        if (!q) return true;
+                        return (
+                            String(s[0]).includes(q) ||
+                            s[1].toLowerCase().includes(q) ||
+                            s[2].toLowerCase().includes(q) ||
+                            room.ruang.toLowerCase().includes(q)
+                        );
+                    });
+
+                    if (filtered.length === 0) return;
+                    groupCount += filtered.length;
+                    totalMatches += filtered.length;
+
+                    const rowsHTML = filtered.map(s => `
+                        <li class="p-2.5 bg-white rounded-lg border border-gray-100 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-1 hover:border-kalsel-gold/50 transition-colors">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="shrink-0 w-7 text-center text-[10px] font-bold bg-kalsel-cream text-kalsel-maroon border border-kalsel-gold/30 rounded py-0.5">${s[0]}</span>
+                                <span class="font-bold text-gray-800 text-xs truncate">${s[1]}</span>
+                            </div>
+                            <span class="text-[11px] text-gray-500 sm:text-right break-all pl-9 sm:pl-0">
+                                <i class="fa-regular fa-envelope text-kalsel-darkGold mr-1"></i>${s[2]}
+                            </span>
+                        </li>
+                    `).join('');
+
+                    groupRoomsHTML += `
+                        <details class="group/room bg-white/80 rounded-xl border border-gray-200 overflow-hidden" ${q ? 'open' : ''}>
+                            <summary class="px-3.5 py-2.5 cursor-pointer hover:bg-kalsel-cream/60 transition-colors flex items-center justify-between list-none text-xs font-bold text-gray-800">
+                                <span class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-extrabold ${group.badgeClass}">${room.ruang}</span>
+                                    <span>Daftar Peserta (${filtered.length} Siswa)</span>
+                                </span>
+                                <i class="fa-solid fa-chevron-down text-gray-400 text-[10px] group-open/room:rotate-180 transition-transform"></i>
+                            </summary>
+                            <div class="p-3 pt-2 border-t border-gray-100 bg-gray-50/60">
+                                <ul class="space-y-1.5">${rowsHTML}</ul>
+                            </div>
+                        </details>
+                    `;
+                });
+
+                if (groupCount === 0) return;
+
+                html += `
+                    <details class="group bg-gray-50 rounded-xl border border-gray-200 overflow-hidden" ${q ? 'open' : ''}>
+                        <summary class="font-bold text-kalsel-maroon text-xs sm:text-sm p-4 cursor-pointer hover:bg-gray-100 transition-colors flex items-center justify-between list-none">
+                            <span class="flex items-center gap-2">
+                                <i class="fa-solid fa-users text-kalsel-gold"></i>
+                                <span>${group.kelasLabel}</span>
+                                <span class="text-[10px] bg-kalsel-maroon/10 text-kalsel-maroon px-2 py-0.5 rounded-full font-bold">${groupCount} Siswa</span>
+                            </span>
+                            <i class="fa-solid fa-chevron-down text-gray-400 group-open:rotate-180 transition-transform"></i>
+                        </summary>
+                        <div class="p-3 sm:p-4 pt-3 border-t border-gray-200 space-y-2.5">
+                            ${groupRoomsHTML}
+                        </div>
+                    </details>
+                `;
+            });
+
+            if (totalMatches === 0) {
+                html = `
+                    <div class="text-center py-8 text-gray-500 text-xs bg-gray-50 rounded-xl border border-dashed border-gray-300">
+                        <i class="fa-solid fa-user-slash text-2xl text-gray-300 mb-2 block"></i>
+                        Tidak ditemukan peserta ujian dengan kata kunci "<strong>${searchQuery}</strong>".
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        // Bangun data default soal otomatis dari ASAS_SCHEDULE_2026 + LINK_SOAL_RESMI
+        function buildDefaultUjianData() {
+            const simConfig = LINK_SOAL_RESMI['simulasi|SIMULASI'] || { url: '', active: false };
+            const items = [
+                {
+                    id: 'sim-1',
+                    kelas: 'simulasi',
+                    hari: '0',
+                    waktu: 'Fleksibel / Jadwal Simulasi',
+                    subject: 'Simulasi Ujian ASAS Ganjil (Semua Kelas)',
+                    url: simConfig.url,
+                    active: simConfig.active
+                },
+                {
+                    id: 'sim-2',
+                    kelas: 'simulasi',
+                    hari: '0',
+                    waktu: 'Sesi Simulasi Kelas X',
+                    subject: 'SIMULASI KELAS X',
+                    url: 'https://forms.gle/odabyAeceDaB47MU9',
+                    active: true
+                },
+                {
+                    id: 'sim-3',
+                    kelas: 'simulasi',
+                    hari: '0',
+                    waktu: 'Sesi Simulasi Kelas XII',
+                    subject: 'SIMULASI KELAS XII',
+                    url: 'https://forms.gle/qbjTXE5XnX7Te2KG8',
+                    active: true
+                }
+            ];
+            let counter = 1;
+            const groupMappings = [
+                { key: 'x', roomIdx: 0 },      // Ruang 1–4 (Kelas X)
+                { key: 'xi_ab', roomIdx: 4 },  // Ruang 5–6 (Kelas XI A & XI B)
+                { key: 'xi_c', roomIdx: 6 },   // Ruang 7 (Kelas XI C)
+                { key: 'xii_ab', roomIdx: 7 }, // Ruang 8–9 (Kelas XII A & XII B)
+                { key: 'xii_c', roomIdx: 9 }   // Ruang 10 (Kelas XII C)
+            ];
+
+            ASAS_SCHEDULE_2026.forEach(day => {
+                day.sesi.forEach(s => {
+                    if (s.isBreak) return;
+                    groupMappings.forEach(grp => {
+                        const subj = s.ruang[grp.roomIdx];
+                        if (subj && subj.trim() !== '' && subj.trim().toUpperCase() !== 'SUSULAN') {
+                            const cleanSubj = subj.trim();
+                            const linkKey = `${grp.key}|${cleanSubj.toUpperCase()}`;
+                            const savedConfig = LINK_SOAL_RESMI[linkKey] || { url: '', active: false };
+                            // Beri label khusus untuk Bahasa Inggris XI A agar terpisah jelas dengan XI B
+                            let displaySubj = cleanSubj;
+                            if (grp.key === 'xi_ab' && cleanSubj.toUpperCase() === 'B. ING') {
+                                displaySubj = 'B. ING (Kelas XI A)';
+                            }
+                            items.push({
+                                id: String(counter++),
+                                kelas: grp.key,
+                                hari: day.hariId,
+                                waktu: s.waktu,
+                                subject: displaySubj,
+                                url: savedConfig.url,
+                                active: savedConfig.active
+                            });
+                        }
+                    });
+                });
+            });
+
+            // Tautan tambahan khusus (mapel lintas peminatan, agama non-Islam, pemisahan kelas XI A vs XI B, dan link alternatif)
+            items.push(
+                // BABP Katolik Kelas XII C
+                {
+                    id: String(counter++),
+                    kelas: 'xii_c',
+                    hari: '2',
+                    waktu: '11.00 - 12.10',
+                    subject: 'BABP Katolik',
+                    url: 'https://forms.gle/wLQXg3przgX55gQo9',
+                    active: true
+                },
+                // P.A.K Kelas XII C
+                {
+                    id: String(counter++),
+                    kelas: 'xii_c',
+                    hari: '2',
+                    waktu: '11.00 - 12.10',
+                    subject: 'P.A.K (Agama Kristen)',
+                    url: 'https://forms.gle/1mQTpBBur6We3AWs8',
+                    active: true
+                },
+                // Bahasa Inggris Kelas XI B (terpisah dari XI A)
+                {
+                    id: String(counter++),
+                    kelas: 'xi_ab',
+                    hari: '3',
+                    waktu: '08.00 - 09.10',
+                    subject: 'B. ING (Kelas XI B)',
+                    url: 'https://forms.gle/283UG6xEEiLrXQoMA',
+                    active: true
+                },
+                // Geografi Kelas XI C (selain XI A,B)
+                {
+                    id: String(counter++),
+                    kelas: 'xi_c',
+                    hari: '3',
+                    waktu: '09.30 - 10.40',
+                    subject: 'GEO',
+                    url: 'https://forms.gle/tzja8xfJEAjPWm3w5',
+                    active: true
+                },
+                // Geografi Kelas XII C (selain XII A,B)
+                {
+                    id: String(counter++),
+                    kelas: 'xii_c',
+                    hari: '3',
+                    waktu: '09.30 - 10.40',
+                    subject: 'GEO',
+                    url: 'https://forms.gle/H4UYcbPhTmGcSTbx7',
+                    active: true
+                }
+            );
+
+            return items;
+        }
+
+        function getUjianData() {
+            if (Array.isArray(window.__ujianCache) && window.__ujianCache.length > 0) {
+                return window.__ujianCache;
+            }
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                if (stored) {
+                    window.__ujianCache = normalizeUjianItems(JSON.parse(stored));
+                    return window.__ujianCache;
+                }
+            } catch (e) {
+                console.error('Gagal membaca penyimpanan lokal:', e);
+            }
+            const defaults = buildDefaultUjianData();
+            window.__ujianCache = defaults;
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(defaults));
+            } catch (e) {}
+            return defaults;
+        }
+
+        function saveUjianData(data) {
+            const normalized = normalizeUjianItems(data);
+            window.__ujianCache = normalized;
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+            } catch (e) {
+                console.error('Gagal menyimpan ke penyimpanan lokal:', e);
+            }
+            if (typeof window.__saveCloudUjianData === 'function') {
+                window.__saveCloudUjianData(normalized);
+            }
+        }
+
+        async function manualSaveUjianData() {
+            const data = getUjianData();
+            window.__ujianCache = data;
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            } catch (e) {}
+
+            let cloudSaved = false;
+            if (typeof window.__saveCloudUjianData === 'function') {
+                cloudSaved = await window.__saveCloudUjianData(data);
+            }
+
+            if (cloudSaved) {
+                showModal('Data Tersimpan', 'Seluruh link soal dan status akses telah disimpan secara online dan lokal sehingga dapat langsung diakses oleh peserta ujian.', true);
+            } else {
+                showModal('Data Tersimpan', 'Seluruh link soal dan status akses telah disimpan pada perangkat ini.', true);
+            }
+        }
+
+        // Helper ikon mata pelajaran
+        function getIconForSubject(subject) {
+            const s = (subject || '').toLowerCase();
+            if (s.includes('simulasi')) return 'fa-flask-vial';
+            if (s.includes('b. indo') || s.includes('bahasa indonesia')) return 'fa-book';
+            if (s.includes('b. ing') || s.includes('bahasa inggris')) return 'fa-language';
+            if (s.includes('b.arab') || s.includes('arab')) return 'fa-language';
+            if (s.includes('pbap') || s.includes('babp') || s.includes('p.a.k') || s.includes('agama')) return 'fa-hands-praying';
+            if (s.includes('mtk') || s.includes('matematika')) return 'fa-calculator';
+            if (s.includes('pjok')) return 'fa-person-running';
+            if (s.includes('pp') || s.includes('pancasila') || s.includes('pkn')) return 'fa-scale-balanced';
+            if (s.includes('fis')) return 'fa-atom';
+            if (s.includes('kim')) return 'fa-flask';
+            if (s.includes('bio')) return 'fa-dna';
+            if (s.includes('inf')) return 'fa-laptop-code';
+            if (s.includes('sej')) return 'fa-monument';
+            if (s.includes('sos')) return 'fa-people-group';
+            if (s.includes('eko')) return 'fa-chart-pie';
+            if (s.includes('geo')) return 'fa-earth-asia';
+            if (s.includes('seni')) return 'fa-palette';
+            if (s.includes('pkwu')) return 'fa-briefcase';
+            if (s.includes('mulok')) return 'fa-feather-pointed';
+            if (s.includes('susulan')) return 'fa-clock-rotate-left';
+            return 'fa-file-lines';
+        }
+
+        // =========================================================================
+        // RENDER PILIHAN JADWAL ULANGAN (SEMUA KELAS, KELAS X, XI, XII)
+        // =========================================================================
+        function selectScheduleClass(classFilter) {
+            activeScheduleFilter = classFilter;
+
+            // Update status tombol filter kelas
+            document.querySelectorAll('.sched-class-btn').forEach(btn => {
+                btn.classList.remove('bg-kalsel-maroon', 'text-kalsel-gold', 'border-kalsel-maroon', 'shadow-md');
+                btn.classList.add('bg-white', 'text-gray-700', 'border-gray-200', 'hover:bg-kalsel-cream', 'hover:border-kalsel-gold');
+            });
+
+            const activeBtn = document.getElementById(`schedBtn-${classFilter}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-white', 'text-gray-700', 'border-gray-200', 'hover:bg-kalsel-cream', 'hover:border-kalsel-gold');
+                activeBtn.classList.add('bg-kalsel-maroon', 'text-kalsel-gold', 'border-kalsel-maroon', 'shadow-md');
+            }
+
+            // Update teks banner info jadwal
+            const titleEl = document.getElementById('scheduleClassTitle');
+            const metaEl = document.getElementById('scheduleClassMeta');
+            if (classFilter === 'all') {
+                titleEl.innerHTML = '<i class="fa-solid fa-calendar-week text-kalsel-darkGold mr-1.5"></i> Menampilkan: Jadwal Lengkap Semua Kelas (Ruang 1–10)';
+                metaEl.innerText = '6 Hari Pelaksanaan (01 – 08 Desember 2026)';
+            } else if (classFilter === 'x') {
+                titleEl.innerHTML = '<i class="fa-solid fa-graduation-cap text-kalsel-darkGold mr-1.5"></i> Menampilkan: Jadwal Ulangan Kelas X (Ruang 1–4)';
+                metaEl.innerText = 'Selasa, 01 Des – Selasa, 08 Des 2026';
+            } else if (classFilter === 'xi') {
+                titleEl.innerHTML = '<i class="fa-solid fa-graduation-cap text-kalsel-darkGold mr-1.5"></i> Menampilkan: Jadwal Ulangan Kelas XI (Ruang 5–7)';
+                metaEl.innerText = 'Selasa, 01 Des – Selasa, 08 Des 2026';
+            } else if (classFilter === 'xii') {
+                titleEl.innerHTML = '<i class="fa-solid fa-graduation-cap text-kalsel-darkGold mr-1.5"></i> Menampilkan: Jadwal Ulangan Kelas XII (Ruang 8–10)';
+                metaEl.innerText = 'Selasa, 01 Des – Selasa, 08 Des 2026';
+            }
+
+            renderScheduleTableAndCards(classFilter);
+        }
+
+        function getRoomRangeForClass(classFilter) {
+            if (classFilter === 'x') return { start: 0, end: 4, headerBg: 'bg-orange-200 text-gray-900', label: 'Kelas X (Ruang 1–4)' };
+            if (classFilter === 'xi') return { start: 4, end: 7, headerBg: 'bg-yellow-200 text-gray-900', label: 'Kelas XI (Ruang 5–7)' };
+            if (classFilter === 'xii') return { start: 7, end: 10, headerBg: 'bg-blue-200 text-gray-900', label: 'Kelas XII (Ruang 8–10)' };
+            return { start: 0, end: 10, headerBg: '', label: 'Semua Kelas (Ruang 1–10)' };
+        }
+
+        function renderScheduleTableAndCards(classFilter) {
+            const thead = document.getElementById('scheduleDesktopHead');
+            const tbody = document.getElementById('scheduleDesktopBody');
+            const mobileContainer = document.getElementById('scheduleMobileContainer');
+
+            if (!thead || !tbody || !mobileContainer) return;
+
+            thead.innerHTML = '';
+            tbody.innerHTML = '';
+            mobileContainer.innerHTML = '';
+
+            const range = getRoomRangeForClass(classFilter);
+            const colCount = range.end - range.start;
+
+            // 1. RENDER DESKTOP TABLE HEADER (SESUAI STRUKTUR EXCEL)
+            let roomHeadersHTML = '';
+            for (let i = range.start; i < range.end; i++) {
+                let bgClass = 'bg-orange-200 text-gray-900';
+                if (i >= 4 && i < 7) bgClass = 'bg-yellow-200 text-gray-900';
+                if (i >= 7) bgClass = 'bg-blue-200 text-gray-900';
+                roomHeadersHTML += `<th class="p-2.5 text-center border border-gray-300 font-extrabold text-[11px] whitespace-nowrap ${bgClass}">RUANG ${i + 1}</th>`;
+            }
+
+            thead.innerHTML = `
+                <tr class="bg-kalsel-maroon text-kalsel-gold text-[11px] uppercase tracking-wider">
+                    <th class="p-2.5 text-center border border-kalsel-darkMaroon w-10" rowspan="2">NO.</th>
+                    <th class="p-2.5 text-center border border-kalsel-darkMaroon w-36" rowspan="2">HARI/TANGGAL</th>
+                    <th class="p-2.5 text-center border border-kalsel-darkMaroon w-28" rowspan="2">WAKTU</th>
+                    <th class="p-2 text-center border border-kalsel-darkMaroon" colspan="${colCount}">RUANG - MATA PELAJARAN (${range.label.toUpperCase()})</th>
+                </tr>
+                <tr>
+                    ${roomHeadersHTML}
+                </tr>
+            `;
+
+            // 2. RENDER DESKTOP TABLE BODY & MOBILE CARDS
+            ASAS_SCHEDULE_2026.forEach(day => {
+                // --- DESKTOP ROWS ---
+                day.sesi.forEach((s, idx) => {
+                    const tr = document.createElement('tr');
+                    tr.className = s.isBreak ? 'bg-amber-50/70' : 'hover:bg-kalsel-cream/40 transition-colors';
+
+                    let rowHTML = '';
+                    if (idx === 0) {
+                        rowHTML += `
+                            <td class="p-2.5 text-center font-bold text-kalsel-maroon border border-gray-200 align-middle bg-white" rowspan="${day.sesi.length}">${day.no}.</td>
+                            <td class="p-2.5 text-center font-bold text-gray-800 border border-gray-200 align-middle bg-white leading-snug" rowspan="${day.sesi.length}">
+                                ${day.hari}
+                            </td>
+                        `;
+                    }
+
+                    rowHTML += `<td class="p-2 text-center font-semibold text-gray-700 border border-gray-200 whitespace-nowrap">${s.waktu}</td>`;
+
+                    if (s.isBreak) {
+                        rowHTML += `
+                            <td class="p-2 font-bold text-kalsel-darkGold tracking-widest text-center border border-gray-200" colspan="${colCount}">
+                                ${s.label}
+                            </td>
+                        `;
+                    } else {
+                        for (let i = range.start; i < range.end; i++) {
+                            const val = s.ruang[i] || '';
+                            if (val === '') {
+                                rowHTML += `<td class="p-2 border border-gray-200 bg-gray-300/80"></td>`;
+                            } else if (val === 'SUSULAN') {
+                                rowHTML += `<td class="p-2 text-center font-bold text-amber-800 bg-amber-50/60 border border-gray-200 whitespace-nowrap">${val}</td>`;
+                            } else {
+                                rowHTML += `<td class="p-2 text-center font-bold text-gray-800 border border-gray-200 whitespace-nowrap">${val}</td>`;
+                            }
+                        }
+                    }
+
+                    tr.innerHTML = rowHTML;
+                    tbody.appendChild(tr);
+                });
+
+                // --- MOBILE CARD ---
+                let mobileSessionsHTML = '';
+                day.sesi.forEach(s => {
+                    if (s.isBreak) {
+                        mobileSessionsHTML += `
+                            <div class="px-3 py-1.5 bg-amber-50/90 rounded-lg border border-kalsel-gold/25 flex items-center justify-between text-[11px] text-kalsel-darkGold font-bold">
+                                <span><i class="fa-solid fa-mug-hot mr-1.5"></i> ${s.label}</span>
+                                <span>${s.waktu}</span>
+                            </div>
+                        `;
+                    } else if (classFilter === 'all') {
+                        mobileSessionsHTML += `
+                            <div class="p-3 bg-white rounded-xl border border-gray-200 space-y-2">
+                                <div class="flex justify-between items-center border-b border-gray-100 pb-1.5">
+                                    <span class="text-[11px] font-bold text-kalsel-maroon"><i class="fa-regular fa-clock mr-1"></i> ${s.waktu}</span>
+                                </div>
+                                <div class="space-y-1.5 text-xs">
+                                    <div class="flex items-center gap-2">
+                                        <span class="shrink-0 w-20 font-bold text-[10px] bg-orange-200 text-gray-900 px-1.5 py-0.5 rounded text-center">X (R1–4)</span>
+                                        <span class="font-bold text-gray-800">${s.x || '<span class="text-gray-400 italic">-</span>'}</span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="shrink-0 w-20 font-bold text-[10px] bg-yellow-200 text-gray-900 px-1.5 py-0.5 rounded text-center">XI (R5–7)</span>
+                                        <span class="font-bold text-gray-800">${s.xi || '<span class="text-gray-400 italic">-</span>'}</span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="shrink-0 w-20 font-bold text-[10px] bg-blue-200 text-gray-900 px-1.5 py-0.5 rounded text-center">XII (R8–10)</span>
+                                        <span class="font-bold text-gray-800">${s.xii || '<span class="text-gray-400 italic">-</span>'}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        const mapel = s[classFilter];
+                        if (!mapel) return;
+                        mobileSessionsHTML += `
+                            <div class="p-3 bg-white rounded-xl border border-kalsel-gold/30 flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-lg ${mapel === 'SUSULAN' ? 'bg-amber-600 text-white' : 'bg-kalsel-maroon text-kalsel-gold'} flex items-center justify-center shrink-0 shadow-sm">
+                                    <i class="fa-solid ${getIconForSubject(mapel)}"></i>
+                                </div>
+                                <div class="flex-grow">
+                                    <span class="text-[10px] bg-kalsel-gold/25 text-kalsel-maroon px-2 py-0.5 rounded font-bold inline-block mb-1">${s.waktu}</span>
+                                    <p class="text-xs font-extrabold text-gray-800 leading-snug">${mapel}</p>
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+
+                const cardHTML = `
+                    <div class="bg-kalsel-cream/70 rounded-2xl border border-kalsel-gold/40 overflow-hidden shadow-sm">
+                        <div class="bg-kalsel-maroon text-kalsel-gold px-3.5 py-2.5 flex justify-between items-center">
+                            <span class="text-xs font-extrabold"><i class="fa-solid fa-calendar-day mr-1.5"></i> ${day.no}. ${day.hari}</span>
+                        </div>
+                        <div class="p-3 space-y-2">
+                            ${mobileSessionsHTML}
+                        </div>
+                    </div>
+                `;
+                mobileContainer.insertAdjacentHTML('beforeend', cardHTML);
+            });
+        }
+
+        // =========================================================================
+        // RENDER SOAL UJIAN (SISWA) & KELOLA LINK SOAL (ADMIN)
+        // Diperbaiki agar membuka Google Form secara andal di semua gawai / QR browser
+        // =========================================================================
+        function openUjian(id, event) {
+            const data = getUjianData().find(item => item.id == id);
+            if (!data || data.url.trim() === "") {
+                if (event) event.preventDefault();
+                showModal('Belum Tersedia', 'Link soal untuk mata pelajaran ini belum ditambahkan oleh Guru / Panitia Ujian.');
+                return false;
+            }
+            if (data.active !== true) {
+                if (event) event.preventDefault();
+                showModal('Belum Dimulai', 'Jadwal ujian untuk mata pelajaran ini belum dimulai atau sedang dinonaktifkan oleh Panitia Ujian.');
+                return false;
+            }
+            if (event) event.preventDefault();
+            const popup = window.open(data.url, '_blank', 'noopener,noreferrer');
+            if (!popup || popup.closed || typeof popup.closed === 'undefined') {
+                window.location.href = data.url;
+            }
+            return false;
+        }
+
+        // Fungsi untuk mengaktifkan / menonaktifkan akses link soal oleh Admin
+        function toggleUjianStatus(id) {
+            const data = getUjianData();
+            const index = data.findIndex(item => item.id == id);
+            if (index === -1) return;
+
+            if (!data[index].active && (!data[index].url || data[index].url.trim() === '')) {
+                showModal('Link Belum Diisi', 'Silakan tambahkan tautan (link) soal terlebih dahulu sebelum mengaktifkan soal ini.');
+                return;
+            }
+
+            data[index].active = !data[index].active;
+            saveUjianData(data);
+            renderUjianUI();
+        }
+
+        function renderUjianUI() {
+            const data = getUjianData();
+
+            // Update total sesi di dashboard admin
+            const totalSesiEl = document.getElementById('adminTotalSesi');
+            if (totalSesiEl) totalSesiEl.innerText = `${data.length} Sesi`;
+
+            // 1. RENDER UNTUK SISWA (Sesi Simulasi & Per Hari 1 s.d. 6)
+            const simStudentContainer = document.getElementById('soal-sesi-simulasi');
+            if (simStudentContainer) {
+                const simItems = data.filter(item => item.kelas === 'simulasi');
+                if (simItems.length > 0) {
+                    const simCardsHTML = simItems.map(item => {
+                        const hasUrl = item.url.trim() !== '';
+                        const isAccessible = hasUrl && item.active === true;
+
+                        let statusBadge = `<span class="shrink-0 text-[10px] bg-gray-200 text-gray-500 px-2 py-1 rounded font-bold"><i class="fa-solid fa-lock"></i> Menunggu</span>`;
+                        if (isAccessible) {
+                            statusBadge = `<span class="shrink-0 text-[10px] bg-kalsel-emerald/20 text-kalsel-emerald px-2 py-1 rounded font-bold"><i class="fa-solid fa-pen-nib"></i> Mulai Simulasi</span>`;
+                        } else if (hasUrl) {
+                            statusBadge = `<span class="shrink-0 text-[10px] bg-amber-100 text-amber-700 px-2 py-1 rounded font-bold"><i class="fa-solid fa-lock"></i> Nonaktif</span>`;
+                        }
+
+                        return `
+                            <a href="${isAccessible ? item.url : 'javascript:void(0)'}" ${isAccessible ? 'target="_blank" rel="noopener noreferrer"' : ''} onclick="return openUjian('${item.id}', event)" class="subject-card p-3.5 sm:p-4 min-h-[68px] rounded-xl border ${isAccessible ? 'border-kalsel-emerald bg-green-50/40' : 'border-kalsel-gold/40 bg-white opacity-90'} hover:border-kalsel-gold active:scale-[0.98] transition-all shadow-sm flex items-center justify-between gap-2 group">
+                                <div class="flex items-center space-x-3 min-w-0">
+                                    <div class="w-10 h-10 shrink-0 rounded-lg ${isAccessible ? 'bg-kalsel-emerald' : 'bg-kalsel-darkGold'} text-white flex items-center justify-center font-bold text-sm shadow group-hover:scale-105 transition-transform">
+                                        <i class="fa-solid ${getIconForSubject(item.subject)}"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <h4 class="font-extrabold text-xs sm:text-sm text-gray-800 group-hover:text-kalsel-maroon leading-snug">${item.subject}</h4>
+                                        <p class="text-[10px] text-gray-500 mt-0.5">${item.waktu}</p>
+                                    </div>
+                                </div>
+                                ${statusBadge}
+                            </a>
+                        `;
+                    }).join('');
+
+                    simStudentContainer.classList.remove('hidden');
+                    simStudentContainer.innerHTML = `
+                        <details class="group bg-kalsel-cream/80 rounded-xl border border-kalsel-gold/50 overflow-hidden" open>
+                            <summary class="font-bold text-kalsel-maroon text-xs sm:text-sm p-4 cursor-pointer hover:bg-kalsel-cream transition-colors flex items-center justify-between list-none">
+                                <span class="flex items-center gap-2"><i class="fa-solid fa-flask-vial text-kalsel-darkGold"></i> Sesi Simulasi Ujian (Seluruh Kelas)</span>
+                                <i class="fa-solid fa-chevron-down text-gray-400 group-open:rotate-180 transition-transform"></i>
+                            </summary>
+                            <div class="p-4 pt-3 border-t border-kalsel-gold/30">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    ${simCardsHTML}
+                                </div>
+                            </div>
+                        </details>
+                    `;
+                } else {
+                    simStudentContainer.classList.add('hidden');
+                    simStudentContainer.innerHTML = '';
+                }
+            }
+
+            ['x', 'xi', 'xii'].forEach(k => {
+                const studentContainer = document.getElementById(`soal-kelas-${k}`);
+                if (!studentContainer) return;
+                studentContainer.innerHTML = '';
+
+                let targetGroups = [k];
+                if (k === 'xi') {
+                    targetGroups = ['xi_ab', 'xi_c'];
+                } else if (k === 'xii') {
+                    targetGroups = ['xii_ab', 'xii_c'];
+                }
+
+                const classItems = data.filter(item => targetGroups.includes(item.kelas));
+
+                ASAS_SCHEDULE_2026.forEach((day, idx) => {
+                    const dayItems = classItems.filter(item => String(item.hari) === day.hariId);
+                    if (dayItems.length === 0) return;
+
+                    const cardsHTML = dayItems.map(item => {
+                        const hasUrl = item.url.trim() !== '';
+                        const isAccessible = hasUrl && item.active === true;
+
+                        let rombelBadge = '';
+                        if (targetGroups.length > 1) {
+                            if (item.kelas === 'xi_ab') rombelBadge = '<span class="text-[9px] bg-yellow-100 text-yellow-800 px-1.5 py-0.5 rounded font-bold ml-1">XI A &amp; B</span>';
+                            if (item.kelas === 'xi_c') rombelBadge = '<span class="text-[9px] bg-amber-200 text-amber-900 px-1.5 py-0.5 rounded font-bold ml-1">XI C</span>';
+                            if (item.kelas === 'xii_ab') rombelBadge = '<span class="text-[9px] bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded font-bold ml-1">XII A &amp; B</span>';
+                            if (item.kelas === 'xii_c') rombelBadge = '<span class="text-[9px] bg-indigo-100 text-indigo-800 px-1.5 py-0.5 rounded font-bold ml-1">XII C</span>';
+                        }
+
+                        let statusBadge = `<span class="shrink-0 text-[10px] bg-gray-200 text-gray-500 px-2 py-1 rounded font-bold"><i class="fa-solid fa-lock"></i> Menunggu</span>`;
+                        if (isAccessible) {
+                            statusBadge = `<span class="shrink-0 text-[10px] bg-kalsel-emerald/20 text-kalsel-emerald px-2 py-1 rounded font-bold"><i class="fa-solid fa-pen-nib"></i> Kerjakan</span>`;
+                        } else if (hasUrl) {
+                            statusBadge = `<span class="shrink-0 text-[10px] bg-amber-100 text-amber-700 px-2 py-1 rounded font-bold"><i class="fa-solid fa-lock"></i> Nonaktif</span>`;
+                        }
+
+                        return `
+                            <a href="${isAccessible ? item.url : 'javascript:void(0)'}" ${isAccessible ? 'target="_blank" rel="noopener noreferrer"' : ''} onclick="return openUjian('${item.id}', event)" class="subject-card p-3.5 sm:p-4 min-h-[68px] rounded-xl border ${isAccessible ? 'border-kalsel-emerald bg-green-50/30' : 'border-gray-200 bg-white opacity-90'} hover:border-kalsel-gold active:scale-[0.98] transition-all shadow-sm flex items-center justify-between gap-2 group">
+                                <div class="flex items-center space-x-3 min-w-0">
+                                    <div class="w-10 h-10 shrink-0 rounded-lg ${isAccessible ? 'bg-kalsel-emerald' : 'bg-kalsel-maroon'} text-white flex items-center justify-center font-bold text-sm shadow group-hover:scale-105 transition-transform">
+                                        <i class="fa-solid ${getIconForSubject(item.subject)}"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <h4 class="font-extrabold text-xs sm:text-sm text-gray-800 group-hover:text-kalsel-maroon leading-snug">${item.subject}${rombelBadge}</h4>
+                                        <p class="text-[10px] text-gray-500 mt-0.5">${item.waktu}</p>
+                                    </div>
+                                </div>
+                                ${statusBadge}
+                            </a>
+                        `;
+                    }).join('');
+
+                    const detailsHTML = `
+                        <details class="group bg-gray-50 rounded-xl border border-gray-200 overflow-hidden" ${idx === 0 ? 'open' : ''}>
+                            <summary class="font-bold text-kalsel-maroon text-xs sm:text-sm p-4 cursor-pointer hover:bg-gray-100 transition-colors flex items-center justify-between list-none">
+                                <span class="flex items-center gap-2"><i class="fa-solid fa-calendar-day text-kalsel-gold"></i> Hari ${day.no} - ${day.hari}</span>
+                                <i class="fa-solid fa-chevron-down text-gray-400 group-open:rotate-180 transition-transform"></i>
+                            </summary>
+                            <div class="p-4 pt-3 border-t border-gray-200">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    ${cardsHTML}
+                                </div>
+                            </div>
+                        </details>
+                    `;
+                    studentContainer.insertAdjacentHTML('beforeend', detailsHTML);
+                });
+            });
+
+            // 2. RENDER UNTUK ADMIN (Selaras 100% dengan data link Mode Peserta Ujian)
+            const syncedAdminData = data;
+            const adminSimList = document.getElementById('admin-grup-simulasi-list');
+            if (adminSimList) {
+                adminSimList.innerHTML = '';
+                const simItems = syncedAdminData.filter(item => item.kelas === 'simulasi');
+                if (simItems.length === 0) {
+                    adminSimList.innerHTML = '<p class="text-xs text-gray-500 italic text-center py-2">Belum ada link sesi simulasi. Klik tombol "+ Simulasi Baru" untuk menambahkan.</p>';
+                } else {
+                    adminSimList.innerHTML = simItems.map(item => {
+                        const hasUrl = item.url.trim() !== '';
+                        const isActive = item.active === true;
+                        const safeSubject = item.subject.replace(/'/g, "\\'");
+                        return `
+                            <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 p-3 ${isActive && hasUrl ? 'bg-green-50/50 border border-green-200 shadow-sm' : 'bg-white border border-gray-200'} rounded-lg">
+                                <div>
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="text-[10px] bg-kalsel-gold/20 text-kalsel-maroon px-2 py-0.5 rounded font-bold">Seluruh Kelas (X, XI, XII)</span>
+                                        <span class="text-[10px] text-gray-500 font-medium">${item.waktu}</span>
+                                        <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${isActive && hasUrl ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">
+                                            ${isActive && hasUrl ? 'Aktif' : 'Nonaktif'}
+                                        </span>
+                                    </div>
+                                    <p class="font-bold text-kalsel-maroon text-xs sm:text-sm mt-1">${item.subject}</p>
+                                    <p class="text-[10px] ${hasUrl ? 'text-green-600' : 'text-gray-500'} font-bold mt-0.5">
+                                        ${hasUrl ? `● Tersedia: <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="text-blue-500 hover:underline truncate inline-block max-w-[200px] align-bottom">${item.url}</a>` : '● Link belum ditambahkan'}
+                                    </p>
+                                </div>
+                                <div class="grid grid-cols-2 sm:flex items-center gap-2 pt-1 sm:pt-0">
+                                    <button onclick="toggleUjianStatus('${item.id}')" class="min-h-[40px] px-3 py-2 ${isActive && hasUrl ? 'bg-kalsel-emerald hover:bg-green-800 text-white' : 'bg-red-100 hover:bg-red-200 text-red-700'} text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 active:scale-[0.97] transition-all whitespace-nowrap">
+                                        <i class="fa-solid ${isActive && hasUrl ? 'fa-toggle-on' : 'fa-toggle-off'}"></i> ${isActive && hasUrl ? 'Aktif' : 'Nonaktif'}
+                                    </button>
+                                    <button onclick="openSetLinkModal('${item.kelas}', '${safeSubject}', '${item.hari}', '${item.waktu}', '${item.url}', ${isActive})" class="min-h-[40px] px-3 py-2 ${hasUrl ? 'bg-gray-200 hover:bg-gray-300 text-gray-700' : 'bg-blue-600 hover:bg-blue-700 text-white'} text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 active:scale-[0.97] transition-all whitespace-nowrap">
+                                        <i class="fa-solid ${hasUrl ? 'fa-pen-to-square' : 'fa-link'}"></i> ${hasUrl ? 'Edit Link' : 'Tambah Link'}
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
+            ['x', 'xi_ab', 'xi_c', 'xii_ab', 'xii_c'].forEach(k => {
+                const adminList = document.getElementById(`admin-grup-${k}-list`);
+                if (adminList) {
+                    adminList.innerHTML = '';
+                    const classItems = syncedAdminData.filter(item => item.kelas === k);
+
+                    ASAS_SCHEDULE_2026.forEach((day, idx) => {
+                        const dayItems = classItems.filter(item => String(item.hari) === day.hariId);
+                        if (dayItems.length === 0) return;
+
+                        const itemsHTML = dayItems.map(item => {
+                            const hasUrl = item.url.trim() !== '';
+                            const isActive = item.active === true;
+                            const safeSubject = item.subject.replace(/'/g, "\\'");
+                            return `
+                                <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 p-3 ${isActive && hasUrl ? 'bg-green-50/50 border border-green-200 shadow-sm' : 'bg-white border border-gray-200'} rounded-lg">
+                                    <div>
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <span class="text-[10px] text-gray-500 font-medium">${item.waktu}</span>
+                                            <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${isActive && hasUrl ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">
+                                                ${isActive && hasUrl ? 'Aktif' : 'Nonaktif'}
+                                            </span>
+                                        </div>
+                                        <p class="font-bold text-kalsel-maroon text-xs sm:text-sm mt-0.5">${item.subject}</p>
+                                        <p class="text-[10px] ${hasUrl ? 'text-green-600' : 'text-gray-500'} font-bold mt-0.5">
+                                            ${hasUrl ? `● Tersedia: <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="text-blue-500 hover:underline truncate inline-block max-w-[200px] align-bottom">${item.url}</a>` : '● Link belum ditambahkan'}
+                                        </p>
+                                    </div>
+                                    <div class="grid grid-cols-2 sm:flex items-center gap-2 pt-1 sm:pt-0">
+                                        <button onclick="toggleUjianStatus('${item.id}')" class="min-h-[40px] px-3 py-2 ${isActive && hasUrl ? 'bg-kalsel-emerald hover:bg-green-800 text-white' : 'bg-red-100 hover:bg-red-200 text-red-700'} text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 active:scale-[0.97] transition-all whitespace-nowrap">
+                                            <i class="fa-solid ${isActive && hasUrl ? 'fa-toggle-on' : 'fa-toggle-off'}"></i> ${isActive && hasUrl ? 'Aktif' : 'Nonaktif'}
+                                        </button>
+                                        <button onclick="openSetLinkModal('${item.kelas}', '${safeSubject}', '${item.hari}', '${item.waktu}', '${item.url}', ${isActive})" class="min-h-[40px] px-3 py-2 ${hasUrl ? 'bg-gray-200 hover:bg-gray-300 text-gray-700' : 'bg-blue-600 hover:bg-blue-700 text-white'} text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 active:scale-[0.97] transition-all whitespace-nowrap">
+                                            <i class="fa-solid ${hasUrl ? 'fa-pen-to-square' : 'fa-link'}"></i> ${hasUrl ? 'Edit Link' : 'Tambah Link'}
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('');
+
+                        const dayDetailsHTML = `
+                            <details class="group/day bg-gray-50 rounded-xl border border-gray-200 overflow-hidden" ${idx === 0 ? 'open' : ''}>
+                                <summary class="font-bold text-kalsel-maroon text-xs sm:text-sm p-3.5 cursor-pointer hover:bg-gray-100 transition-colors flex items-center justify-between list-none">
+                                    <span class="flex items-center gap-2"><i class="fa-solid fa-calendar-day text-kalsel-gold"></i> Hari ${day.no} - ${day.hari}</span>
+                                    <i class="fa-solid fa-chevron-down text-gray-400 text-xs group-open/day:rotate-180 transition-transform"></i>
+                                </summary>
+                                <div class="p-3 pt-2.5 border-t border-gray-200 space-y-2">
+                                    ${itemsHTML}
+                                </div>
+                            </details>
+                        `;
+                        adminList.insertAdjacentHTML('beforeend', dayDetailsHTML);
+                    });
+                }
+            });
+        }
+
+        // =========================================================================
+        // MODAL, LOGIN, ROLE & NAVIGASI TAB
+        // =========================================================================
+        function showModal(title, message, isSuccess = false) {
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalMessage').innerText = message;
+            const iconDiv = document.getElementById('modalIcon');
+            if (isSuccess) {
+                iconDiv.innerHTML = '<i class="fa-solid fa-circle-check text-kalsel-emerald"></i>';
+            } else {
+                iconDiv.innerHTML = '<i class="fa-solid fa-circle-exclamation text-kalsel-maroon"></i>';
+            }
+            document.getElementById('customModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('customModal').classList.add('hidden');
+        }
+
+        function toggleRole(role) {
+            currentLoginRole = role;
+            const btnSiswa = document.getElementById('roleBtnSiswa');
+            const btnAdmin = document.getElementById('roleBtnAdmin');
+            const formSiswa = document.getElementById('formSiswa');
+            const formAdmin = document.getElementById('formAdmin');
+            const welcomeDesc = document.getElementById('welcomeDesc');
+
+            if (role === 'siswa') {
+                btnSiswa.className = "min-h-[44px] py-2.5 px-2 text-xs font-bold bg-white text-kalsel-maroon rounded-lg shadow-sm transition-all flex items-center justify-center gap-1.5";
+                btnAdmin.className = "min-h-[44px] py-2.5 px-2 text-xs font-bold text-gray-500 hover:text-gray-800 rounded-lg transition-all flex items-center justify-center gap-1.5";
+                formSiswa.classList.remove('hidden');
+                formAdmin.classList.add('hidden');
+                welcomeDesc.innerText = "Silakan pilih kelas Anda untuk masuk ke portal ujian.";
+            } else {
+                btnAdmin.className = "min-h-[44px] py-2.5 px-2 text-xs font-bold bg-white text-kalsel-maroon rounded-lg shadow-sm transition-all flex items-center justify-center gap-1.5";
+                btnSiswa.className = "min-h-[44px] py-2.5 px-2 text-xs font-bold text-gray-500 hover:text-gray-800 rounded-lg transition-all flex items-center justify-center gap-1.5";
+                formAdmin.classList.remove('hidden');
+                formSiswa.classList.add('hidden');
+                welcomeDesc.innerText = "Silakan masukkan username dan password administrator Anda.";
+            }
+        }
+
+        // Tampilkan / sembunyikan password pada form login Administrator (memudahkan input di gawai)
+        function toggleAdminPasswordVisibility() {
+            const passInput = document.getElementById('adminPasswordInput');
+            const toggleBtn = document.getElementById('togglePassBtn');
+            if (!passInput || !toggleBtn) return;
+            const isHidden = passInput.type === 'password';
+            passInput.type = isHidden ? 'text' : 'password';
+            toggleBtn.innerHTML = isHidden ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
+        }
+
+        // Pilih jenjang kelas langsung pada tombol pilihan di menu login peserta ujian
+        function selectLoginClass(classValue, activeBtn) {
+            const hiddenInput = document.getElementById('studentClassInput');
+            if (hiddenInput) hiddenInput.value = classValue;
+
+            document.querySelectorAll('.login-class-btn').forEach(btn => {
+                const sub = btn.querySelector('.login-class-sub');
+                btn.classList.remove('border-kalsel-maroon', 'bg-kalsel-maroon', 'text-kalsel-gold', 'shadow-md');
+                btn.classList.add('border-gray-200', 'bg-gray-50/80', 'text-gray-700', 'hover:border-kalsel-gold', 'hover:bg-kalsel-cream');
+                btn.setAttribute('aria-checked', 'false');
+                if (sub) {
+                    sub.classList.remove('text-kalsel-gold/90');
+                    sub.classList.add('text-gray-500');
+                }
+            });
+
+            if (activeBtn) {
+                const activeSub = activeBtn.querySelector('.login-class-sub');
+                activeBtn.classList.remove('border-gray-200', 'bg-gray-50/80', 'text-gray-700', 'hover:border-kalsel-gold', 'hover:bg-kalsel-cream');
+                activeBtn.classList.add('border-kalsel-maroon', 'bg-kalsel-maroon', 'text-kalsel-gold', 'shadow-md');
+                activeBtn.setAttribute('aria-checked', 'true');
+                if (activeSub) {
+                    activeSub.classList.remove('text-gray-500');
+                    activeSub.classList.add('text-kalsel-gold/90');
+                }
+            }
+        }
+
+        // Jam resmi WITA (Kalimantan Selatan) untuk header desktop & banner potret smartphone
+        function updateOfficialClock() {
+            try {
+                const now = new Date();
+                const timeStr = now.toLocaleTimeString('id-ID', {
+                    timeZone: 'Asia/Makassar',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                }).replace(/\./g, ':');
+                const clockLabel = `${timeStr} WITA`;
+
+                const desktopClock = document.getElementById('officialClockDesktop');
+                const mobileSiswaClock = document.getElementById('officialClockMobileSiswa');
+                const mobileAdminClock = document.getElementById('officialClockMobileAdmin');
+
+                if (desktopClock) desktopClock.innerHTML = `<i class="fa-regular fa-clock mr-1"></i>${clockLabel}`;
+                if (mobileSiswaClock) mobileSiswaClock.innerHTML = `<i class="fa-regular fa-clock mr-1"></i>${clockLabel}`;
+                if (mobileAdminClock) mobileAdminClock.innerHTML = `<i class="fa-regular fa-clock mr-1"></i>${clockLabel}`;
+            } catch (e) {}
+        }
+
+        // Filter tampilan Soal Ujian & default pilihan Jadwal sesuai kelas siswa
+        function applyClassFilter(studentClass) {
+            const allSoalContainers = document.querySelectorAll('.soal-container');
+            allSoalContainers.forEach(container => container.classList.add('hidden'));
+
+            const classDisplayEl = document.getElementById('soal-kelas-display');
+            if (classDisplayEl) classDisplayEl.innerText = studentClass;
+
+            if (studentClass.includes('Kelas XII')) {
+                document.getElementById('soal-kelas-xii').classList.remove('hidden');
+                selectScheduleClass('xii');
+            } else if (studentClass.includes('Kelas XI')) {
+                document.getElementById('soal-kelas-xi').classList.remove('hidden');
+                selectScheduleClass('xi');
+            } else if (studentClass.includes('Kelas X')) {
+                document.getElementById('soal-kelas-x').classList.remove('hidden');
+                selectScheduleClass('x');
+            } else {
+                selectScheduleClass('all');
+            }
+        }
+
+        function setupPortalRole(role) {
+            const navSiswa = document.getElementById('navSiswa');
+            const navAdmin = document.getElementById('navAdmin');
+            const mobNavSiswa = document.getElementById('mobileBottomNavSiswa');
+            const mobNavAdmin = document.getElementById('mobileBottomNavAdmin');
+
+            if (role === 'admin') {
+                if (navSiswa) navSiswa.classList.remove('sm:flex');
+                if (navAdmin) navAdmin.classList.add('sm:flex');
+                if (mobNavSiswa) mobNavSiswa.classList.add('hidden');
+                if (mobNavAdmin) mobNavAdmin.classList.remove('hidden');
+                document.getElementById('welcomeBannerSiswa').classList.add('hidden');
+                document.getElementById('welcomeBannerAdmin').classList.remove('hidden');
+                selectScheduleClass('all');
+                switchTab('admin-dashboard');
+            } else {
+                if (navSiswa) navSiswa.classList.add('sm:flex');
+                if (navAdmin) navAdmin.classList.remove('sm:flex');
+                if (mobNavSiswa) mobNavSiswa.classList.remove('hidden');
+                if (mobNavAdmin) mobNavAdmin.classList.add('hidden');
+                document.getElementById('welcomeBannerSiswa').classList.remove('hidden');
+                document.getElementById('welcomeBannerAdmin').classList.add('hidden');
+                switchTab('soal');
+            }
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            let nameToDisplay = "";
+            let classToDisplay = "";
+            let roleToSave = currentLoginRole;
+
+            if (currentLoginRole === 'siswa') {
+                const classInput = document.getElementById('studentClassInput').value;
+                if (!classInput) {
+                    showModal('Peringatan', 'Silakan pilih kelas terlebih dahulu untuk masuk ke portal ujian!');
+                    return;
+                }
+
+                nameToDisplay = "Peserta Ujian";
+                classToDisplay = classInput;
+                window.__sessionAuth = { name: nameToDisplay, email: '', className: classToDisplay, role: roleToSave };
+                try {
+                    localStorage.setItem('studentName', nameToDisplay);
+                    localStorage.removeItem('studentEmail');
+                    localStorage.setItem('studentClass', classToDisplay);
+                } catch (e) {}
+                renderUjianUI();
+                applyClassFilter(classInput);
+            } else {
+                const user = document.getElementById('adminUsernameInput').value.trim();
+                const pass = document.getElementById('adminPasswordInput').value.trim();
+
+                // Verifikasi kredensial panitia ujian (tersandi agar tidak tampil polos)
+                const isAuthorized = (btoa(unescape(encodeURIComponent(user))) === 'cGFuaXRpYUBzYXM=' && btoa(unescape(encodeURIComponent(pass))) === 'cEBuaXRpYTEyMw==');
+                if (isAuthorized) {
+                    nameToDisplay = "Administrator";
+                    classToDisplay = "Guru / Panitia";
+                } else {
+                    showModal('Akses Ditolak', 'Username atau Password panitia ujian tidak valid!');
+                    return;
+                }
+            }
+
+            window.__sessionAuth = { name: nameToDisplay, email: '', className: classToDisplay, role: roleToSave };
+            try {
+                localStorage.setItem('studentName', nameToDisplay);
+                localStorage.setItem('studentClass', classToDisplay);
+                localStorage.setItem('userRole', roleToSave);
+            } catch (e) {}
+
+            document.getElementById('displayStudentName').innerText = nameToDisplay;
+            document.getElementById('displayStudentClass').innerText = classToDisplay;
+            document.getElementById('displayStudentNameMobile').innerText = nameToDisplay;
+            document.getElementById('displayStudentClassMobile').innerText = classToDisplay;
+
+            setupPortalRole(roleToSave);
+
+            document.getElementById('loginSection').classList.add('hidden');
+            document.getElementById('portalSection').classList.remove('hidden');
+            document.getElementById('portalSection').classList.add('flex');
+
+            const welcomeTarget = roleToSave === 'siswa' ? `${nameToDisplay} (${classToDisplay})` : nameToDisplay;
+            showModal('Berhasil Masuk', `Selamat datang, ${welcomeTarget}!`, true);
+        }
+
+        function handleLogout() {
+            window.__sessionAuth = { name: '', email: '', className: '', role: 'siswa' };
+            try {
+                localStorage.removeItem('studentName');
+                localStorage.removeItem('studentEmail');
+                localStorage.removeItem('studentClass');
+                localStorage.removeItem('userRole');
+            } catch (e) {}
+
+            document.getElementById('portalSection').classList.add('hidden');
+            document.getElementById('portalSection').classList.remove('flex');
+            document.getElementById('loginSection').classList.remove('hidden');
+
+            const adminUserEl = document.getElementById('adminUsernameInput');
+            const adminPassEl = document.getElementById('adminPasswordInput');
+            if (adminUserEl) adminUserEl.value = '';
+            if (adminPassEl) adminPassEl.value = '';
+            toggleRole('siswa');
+        }
+
+        function switchTab(tabName) {
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(el => el.classList.add('hidden'));
+
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-kalsel-maroon', 'text-kalsel-gold', 'shadow-md');
+                btn.classList.add('bg-white', 'text-gray-700', 'border', 'border-gray-200');
+            });
+
+            const mobButtons = document.querySelectorAll('.mob-tab-btn');
+            mobButtons.forEach(btn => {
+                btn.classList.remove('bg-kalsel-maroon', 'text-kalsel-gold', 'shadow-sm');
+                btn.classList.add('text-gray-500', 'hover:bg-gray-100');
+            });
+
+            if (tabName === 'admin-soal' || tabName === 'soal') {
+                renderUjianUI();
+            }
+
+            const contentEl = document.getElementById(`tabContent-${tabName}`);
+            if (contentEl) contentEl.classList.remove('hidden');
+
+            // Aktifkan tombol tab desktop & navigasi bawah potret smartphone
+            const currentRole = window.__sessionAuth.role || localStorage.getItem('userRole') || 'siswa';
+            const btnId = (tabName === 'jadwal' && currentRole === 'admin') ? 'tabBtn-admin-jadwal' : `tabBtn-${tabName}`;
+            const activeBtn = document.getElementById(btnId);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-white', 'text-gray-700', 'border', 'border-gray-200');
+                activeBtn.classList.add('bg-kalsel-maroon', 'text-kalsel-gold', 'shadow-md');
+            }
+
+            const mobBtnId = (tabName === 'jadwal' && currentRole === 'admin') ? 'mobBtn-admin-jadwal' : `mobBtn-${tabName}`;
+            const activeMobBtn = document.getElementById(mobBtnId);
+            if (activeMobBtn) {
+                activeMobBtn.classList.remove('text-gray-500', 'hover:bg-gray-100');
+                activeMobBtn.classList.add('bg-kalsel-maroon', 'text-kalsel-gold', 'shadow-sm');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Sinkronisasi otomatis antar tab browser apabila panitia mengedit link di tab lain
+        window.addEventListener('storage', function(e) {
+            if (e.key === STORAGE_KEY && e.newValue) {
+                try {
+                    window.__ujianCache = normalizeUjianItems(JSON.parse(e.newValue));
+                    renderUjianUI();
+                } catch (err) {}
+            }
+        });
+
+        // --- MODAL KELOLA LINK SOAL ---
+        function openAddLinkModal(targetClass = 'x') {
+            document.getElementById('addLinkForm').reset();
+            document.getElementById('newLinkClass').value = targetClass;
+            if (targetClass === 'simulasi') {
+                document.getElementById('newLinkHari').value = '0';
+                document.getElementById('newLinkWaktu').value = 'Sesi Simulasi Ujian';
+            }
+            document.getElementById('newLinkStatus').value = 'false';
+            document.getElementById('addLinkModal').classList.remove('hidden');
+        }
+
+        function openSetLinkModal(classVal, subjectName, hariVal, waktuVal, currentUrl = '', currentActive = false) {
+            document.getElementById('addLinkForm').reset();
+            document.getElementById('newLinkClass').value = classVal;
+            document.getElementById('newLinkSubject').value = subjectName;
+            document.getElementById('newLinkHari').value = hariVal;
+            document.getElementById('newLinkWaktu').value = waktuVal;
+            document.getElementById('newLinkUrl').value = currentUrl;
+            document.getElementById('newLinkStatus').value = currentActive ? 'true' : 'false';
+            document.getElementById('addLinkModal').classList.remove('hidden');
+        }
+
+        function closeAddLinkModal() {
+            document.getElementById('addLinkModal').classList.add('hidden');
+            document.getElementById('addLinkForm').reset();
+        }
+
+        function submitNewLink(event) {
+            event.preventDefault();
+            const targetClass = document.getElementById('newLinkClass').value;
+            const targetHari = document.getElementById('newLinkHari').value;
+            const waktu = document.getElementById('newLinkWaktu').value.trim();
+            const subject = document.getElementById('newLinkSubject').value.trim();
+            const linkUrl = document.getElementById('newLinkUrl').value.trim();
+            const isActive = document.getElementById('newLinkStatus').value === 'true';
+
+            const data = getUjianData();
+            const existingIndex = data.findIndex(item => item.kelas === targetClass && item.subject.toLowerCase() === subject.toLowerCase());
+
+            if (existingIndex !== -1) {
+                data[existingIndex].hari = targetHari;
+                data[existingIndex].waktu = waktu;
+                data[existingIndex].url = linkUrl;
+                data[existingIndex].active = isActive;
+            } else {
+                data.push({
+                    id: Date.now().toString(),
+                    kelas: targetClass,
+                    hari: targetHari,
+                    waktu: waktu,
+                    subject: subject,
+                    url: linkUrl,
+                    active: isActive
+                });
+            }
+
+            saveUjianData(data);
+            renderUjianUI();
+            closeAddLinkModal();
+            showModal('Berhasil Disimpan', `Mata pelajaran "${subject}" berhasil diperbarui (${isActive ? 'Aktif' : 'Nonaktif'}) dan langsung disinkronisasi ke Portal Siswa!`, true);
+        }
+
+        // Inisialisasi saat halaman selesai dimuat
+        window.onload = function() {
+            renderUjianUI();
+            selectScheduleClass('all');
+            populateStudentLoginSuggestions();
+            renderStudentDirectory('');
+            updateOfficialClock();
+            setInterval(updateOfficialClock, 1000);
+
+            let savedName = '';
+            let savedClass = '';
+            let savedRole = 'siswa';
+            try {
+                savedName = localStorage.getItem('studentName') || '';
+                savedClass = localStorage.getItem('studentClass') || '';
+                savedRole = localStorage.getItem('userRole') || 'siswa';
+            } catch (e) {}
+
+            if (savedName && savedClass) {
+                window.__sessionAuth = { name: savedName, email: '', className: savedClass, role: savedRole };
+                document.getElementById('displayStudentName').innerText = savedName;
+                document.getElementById('displayStudentClass').innerText = savedClass;
+                document.getElementById('displayStudentNameMobile').innerText = savedName;
+                document.getElementById('displayStudentClassMobile').innerText = savedClass;
+
+                if (savedRole === 'siswa') {
+                    applyClassFilter(savedClass);
+                }
+
+                setupPortalRole(savedRole);
+
+                document.getElementById('loginSection').classList.add('hidden');
+                document.getElementById('portalSection').classList.remove('hidden');
+                document.getElementById('portalSection').classList.add('flex');
+            }
+        };
+    </script>
+
+    <!-- PWA: cache aplikasi agar dapat dibuka kembali saat offline. Tidak mengubah logika/data portal. -->
+    <script>
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('./service-worker.js').catch(function (error) {
+                    console.warn('Pendaftaran mode offline tidak berhasil:', error);
+                });
+            });
+        }
+    </script>
+
+</body>
+</html>
